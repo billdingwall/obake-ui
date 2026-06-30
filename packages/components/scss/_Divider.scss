@@ -1,0 +1,52 @@
+@use "pkg:@obake-ui/variables" as *;
+
+//------------------------------------------------------------//
+
+// * Divider  — MERGED example component
+//
+// * Consolidates teamsnap-css/components/Divider.scss and
+// * portfolio-css/components/divider.css. Both shared identical
+// * class names and modifiers; they differed only in token system
+// * ($cu-divider vs var(--sys-color-outline-strong)).
+//
+// * Unified rule: keep teamsnap's structure/naming, consume Obake
+// * semantic tokens as custom properties so the component is themeable
+// * at runtime (portfolio's strength) with zero recompilation.
+//
+// * Skeletal HTML:
+// *   <hr class="divider" />
+// *   <hr class="divider divider--indented" />
+// *   <hr class="divider divider--thick" />
+// *   <hr class="divider divider--space" />
+
+//------------------------------------------------------------//
+
+// * 1. Default Divider
+
+.divider {
+  border: none;
+  border-top: var(--sys-border-width-thin) solid var(--sys-color-outline-strong);
+  background: transparent;
+  color: transparent;
+  margin: var(--sys-spacing-small) 0;
+}
+
+// * 2. Indented Divider
+
+.divider--indented {
+  border-bottom: var(--sys-border-width-thin) solid var(--sys-color-surface-inverse);
+}
+
+// * 3. Thick Divider
+
+.divider--thick {
+  border-top-width: var(--sys-border-width-thick);
+}
+
+// * 4. Space Divider
+
+.divider--space {
+  border: none;
+  margin: 0;
+  padding: var(--sys-spacing-medium);
+}

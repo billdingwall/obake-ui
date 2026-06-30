@@ -1,0 +1,328 @@
+@use "pkg:@obake-ui/variables" as *;
+
+@use "sass:math";
+
+
+//------------------------------------------------------------//
+
+// * Progress Component
+// * 1. ProgressBar
+// * 1.a ProgressBar Sizes
+// * 2. Vertical ProgressBar Modifier
+// * 2.a Vertical ProgressBar Sizes
+// * 3. ProgressBar Precise Modifier
+// * 4. RadialProgress
+// * 4.a RadialProgress Sizes
+// * 5. Progress Color Modifiers
+
+// * Notes:
+// * 1: uses fontSize variable to lineup x-height with width
+
+// * TODO: update sizing to use a SASS mixin
+
+//------------------------------------------------------------//
+
+// * 1. Default Progress
+
+.progress-bar {
+  height: $su-small;
+  background: $cu-background;
+  box-shadow: inset $box-shadow-small;
+  overflow: hidden;
+}
+
+.progress-bar__status {
+  background: $cu-positive;
+  height: 100%;
+  width: auto; // overidden inline
+}
+
+.progress-bar,
+.progress-bar__status {
+  border-radius: math.div($su-small, 2);
+}
+
+// * 1.a Default Progress Sizes
+
+.progress-bar--xsmall {
+  height: $su-xxsmall;
+  &, .progress-bar__status {
+    border-radius: math.div($su-xxsmall, 2);
+  }
+}
+
+.progress-bar--small {
+  height: $su-xsmall;
+  &, .progress-bar__status {
+    border-radius: math.div($su-xsmall, 2);
+  }
+}
+
+.progress-bar--large {
+  height: $su-medium;
+  &, .progress-bar__status {
+    border-radius: math.div($su-medium, 2);
+  }
+}
+
+.progress-bar--xlarge {
+  height: $su-large;
+  &, .progress-bar__status {
+    border-radius: math.div($su-large, 2);
+  }
+}
+
+// * 2. Vertical Progress Modifier
+
+.progress-bar--vertical {
+  height: 100%;
+  width: $su-xlarge;
+  position: relative;
+
+  .progress-bar__status {
+    height: auto; // overidden inline
+    width: 100%;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+  }
+
+  &, .progress-bar__status {
+    border-radius: math.div($su-xxlarge, 2);
+  }
+
+}
+
+// * 2a. Vertical Progress Sizes
+
+.progress-bar--vertical {
+
+  &.progress-bar--xsmall {
+    width: $su-medium;
+    &, .progress-bar__status {
+      border-radius: math.div($su-medium, 2);
+    }
+  }
+
+  &.progress-bar--small {
+    width: $su-large;
+    &, .progress-bar__status {
+      border-radius: math.div($su-large, 2);
+    }
+  }
+
+  &.progress-bar--large {
+    width: scaleGrid(6);
+    &, .progress-bar__status {
+      border-radius: math.div(scaleGrid(6), 2);
+    }
+  }
+
+  &.progress-bar--xlarge {
+    width: scaleGrid(8);
+    &, .progress-bar__status {
+      border-radius: math.div(scaleGrid(8), 2);
+    }
+  }
+
+}
+
+// * 3. Precise Modifier
+
+.progress-bar--precise {
+
+  .progress-bar__status {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  &.progress-bar--vertical {
+    .progress-bar__status {
+      border-top-right-radius: 0;
+      border-top-left-radius: 0;
+    }
+  }
+
+}
+
+// * 4. RadialProgress
+
+.radial-progress {
+  position: relative;
+  display: block;
+  background: $cu-background;
+  border-radius: 50%;
+  height: scaleGrid(10);
+  width: scaleGrid(10);
+
+  &:before,
+  &:after {
+    content: '';
+    border-radius: 50%;
+    display: block;
+    z-index: 5;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: auto;
+  }
+
+  &:before {
+    width:  100%;
+    height: 100%;
+    box-shadow: $inset-box-shadow-small;
+  }
+
+  &:after {
+    width:  60%;
+    height: 60%;
+    box-shadow: $box-shadow-small;
+    background: $cu-foreground;
+  }
+
+}
+
+.radial-progress__circle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 100%;
+  clip: rect(0, scaleGrid(10), scaleGrid(10), math.div(scaleGrid(10), 2) );
+
+}
+
+.radial-progress {
+  .radial-progress__circle.whole {
+    clip: rect(auto, auto, auto, auto);
+  }
+}
+
+.radial-progress__status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: transparent;
+  clip: rect(0, math.div(scaleGrid(10), 2), scaleGrid(10), 0);
+  border: {
+    width: scaleGrid(5);
+    style: solid;
+    color: $cu-positive;
+  }
+}
+
+// * 4.a RadialProgress Sizes
+
+.radial-progress--xsmall {
+  height: scaleGrid(4);
+  width: scaleGrid(4);
+
+  .radial-progress__circle {
+    clip: rect(0, scaleGrid(4), scaleGrid(4), math.div(scaleGrid(4), 2) );
+  }
+
+  .radial-progress__status {
+    clip: rect(0, math.div(scaleGrid(4), 2), scaleGrid(4), 0);
+    border-width: scaleGrid(2);
+  }
+
+}
+
+.radial-progress--small {
+  height: scaleGrid(6);
+  width: scaleGrid(6);
+
+  .radial-progress__circle {
+    clip: rect(0, scaleGrid(6), scaleGrid(6), math.div(scaleGrid(6), 2) );
+  }
+
+  .radial-progress__status {
+    clip: rect(0, math.div(scaleGrid(6), 2), scaleGrid(6), 0);
+    border-width: scaleGrid(3);
+  }
+
+}
+
+.radial-progress--large {
+  height: scaleGrid(14);
+  width: scaleGrid(14);
+
+  .radial-progress__circle {
+    clip: rect(0, scaleGrid(14), scaleGrid(14), math.div(scaleGrid(14), 2) );
+  }
+
+  .radial-progress__status {
+    clip: rect(0, math.div(scaleGrid(14), 2), scaleGrid(14), 0);
+    border-width: scaleGrid(7);
+  }
+
+}
+
+.radial-progress--xlarge {
+  height: scaleGrid(20);
+  width: scaleGrid(20);
+
+  .radial-progress__circle {
+    clip: rect(0, scaleGrid(20), scaleGrid(20), math.div(scaleGrid(20), 2) );
+  }
+
+  .radial-progress__status {
+    clip: rect(0, math.div(scaleGrid(20), 2), scaleGrid(20), 0);
+    border-width: scaleGrid(10);
+  }
+
+}
+
+
+// * 5. Progress Color Modifiers
+
+.progress-bar--neutral {
+
+   .progress-bar__status {
+     background: $cu-info--light;
+   }
+
+}
+
+.progress-bar--negative {
+
+   .progress-bar__status {
+     background: $cu-negative;
+   }
+
+}
+
+.progress-bar--highlight {
+
+  .progress-bar__status {
+    background: $cu-highlight;
+  }
+
+}
+
+.radial-progress--neutral {
+
+  .radial-progress__status {
+    border-color: $cu-info--light;
+  }
+
+}
+
+.radial-progress--negative {
+
+  .radial-progress__status {
+    border-color: $cu-negative;
+  }
+
+}
+
+.radial-progress--highlight {
+
+  .radial-progress__status {
+    border-color: $cu-highlight;
+  }
+
+}

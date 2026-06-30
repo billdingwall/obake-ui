@@ -1,0 +1,104 @@
+@use "sass:math";
+
+//------------------------------------------------------------//
+
+// * Obake UI — Functions
+// * 1. Basic Math Helper Functions
+// * 2. Font Scaling Function
+// * 3. Color Scaling Function
+// * 4. Grid Scaling Function
+
+// Notes:
+// * Scale functions create consistency across spacing, font
+// * sizing, and color variants. Inherited from teamsnap-css;
+// * the font ratio is reconciled to the Obake brand guide
+// * (perfect fourth, 1.333 — see docs/Brand-Type.svg).
+
+//------------------------------------------------------------//
+
+// * 1. Basic Math Helper Functions
+
+@function quarter($number)   { @return round(math.div($number, 4)); }
+@function halve($number)     { @return round(math.div($number, 2)); }
+@function double($number)    { @return round($number * 2); }
+@function quadruple($number) { @return round($number * 4); }
+@function negative($number)  { @return 0 - $number; }
+@function convertNegative($number) { @return $number * -1; }
+
+// * 2. Font Scaling Function
+
+@function scaleFont($property, $step) {
+
+  // Obake type scale — perfect fourth (was 1.125 in teamsnap-css)
+  $ratio: 1.333;
+
+  $step: round($step);
+
+  @if ($step > 0) {
+    @for $i from 1 through $step {
+      $property: $property * $ratio;
+    }
+  }
+  @else if ($step < 0) {
+    $step: convertNegative($step);
+    @for $i from 1 through $step {
+      $property: math.div($property, $ratio);
+    }
+  }
+
+  @if (unit($property) == 'px') {
+    $property: round($property);
+  }
+
+  @return $property;
+}
+
+// * 3. Color Scaling Function
+
+@function scaleColor($color, $step) {
+
+  $tintMax:  10;
+  $shadeMax: -4;
+  $ratio:   10%;
+
+  $step: round($step);
+
+  @if ($step >= $tintMax) {
+    $color: mix(white, $color, 95%);
+  }
+  @else if ($step >= 0 ) and ($step < $tintMax) {
+    $color: mix(white, $color, ($step * $ratio));
+  }
+  @else if ($step < 0 ) and ($step >= $shadeMax) {
+    $step: convertNegative($step);
+    $color: mix(black, $color, ($step * $ratio));
+  }
+  @else if ($step < $shadeMax) {
+    $step: convertNegative($shadeMax);
+    $color: mix(black, $color, ($ratio * $step));
+  }
+
+  @return $color;
+}
+
+// * 4. Grid Scaling Function
+
+@function scaleGrid($step) {
+
+  // base grid spacing unit
+  $spacing: 8px;
+
+  $step: round($step);
+
+  @if $step > 0 {
+    $spacing: $spacing * $step;
+  }
+  @else if $step < 0 {
+    $step: convertNegative($step);
+    @for $i from 1 through $step {
+      $spacing: math.div($spacing, 2);
+    }
+  }
+
+  @return $spacing;
+}

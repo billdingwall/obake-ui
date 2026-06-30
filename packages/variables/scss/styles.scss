@@ -1,0 +1,8 @@
+// @obake-ui/variables — CSS bundle (compiles to dist/variables.css)
+//
+// Emits the runtime layer: @font-face declarations, the --ref-*/--sys-*
+// custom properties, and the [data-theme="dark"] theme. Include this once
+// at the root of an app, before the utilities and components stylesheets.
+@use "css-fonts";
+@use "color-tokens-generated";
+@use "css-tokens";

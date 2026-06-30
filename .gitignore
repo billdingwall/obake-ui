@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build output (compiled per package; rebuilt before publish)
+packages/*/dist/
+
+# VitePress
+apps/docs/.vitepress/dist/
+apps/docs/.vitepress/cache/
+
+# OS / logs
+.DS_Store
+*.log
+npm-debug.log*

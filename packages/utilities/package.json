@@ -1,0 +1,27 @@
+{
+  "name": "@obake-ui/utilities",
+  "version": "0.0.0",
+  "description": "Obake UI utility classes (typography, color, spacing, grid) plus CSS reset and base element typography.",
+  "license": "ISC",
+  "sass": "scss/index.scss",
+  "style": "dist/utilities.css",
+  "main": "dist/utilities.css",
+  "exports": {
+    ".": {
+      "sass": "./scss/index.scss",
+      "style": "./dist/utilities.css",
+      "default": "./dist/utilities.css"
+    },
+    "./styles": "./dist/utilities.css",
+    "./scss/*": "./scss/*"
+  },
+  "files": ["scss", "dist"],
+  "sideEffects": ["**/*.css", "**/index.scss"],
+  "scripts": {
+    "build": "sass scss/index.scss:dist/utilities.css --pkg-importer=node --no-source-map"
+  },
+  "dependencies": {
+    "@obake-ui/variables": "^0.0.0"
+  },
+  "publishConfig": { "access": "public" }
+}

@@ -1,0 +1,378 @@
+{
+  "$schema": "./manifest.schema.json",
+  "version": "1.0.0",
+  "generated": "2026-06-30T13:27:32.954Z",
+  "components": [
+    {
+      "name": "avatar",
+      "description": "The avatar component.",
+      "status": "In Progress",
+      "file": "scss/_Avatar.scss",
+      "blocks": [
+        "avatar"
+      ],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "button",
+      "description": "The button component.",
+      "status": "Ready",
+      "file": "scss/_Button.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [
+          "--comp-button-*",
+          "--ref-font-size-400",
+          "--ref-spacing-2",
+          "--ref-spacing-32",
+          "--ref-spacing-40",
+          "--ref-spacing-64",
+          "--sys-border-width-medium",
+          "--sys-border-width-thin",
+          "--sys-color-error",
+          "--sys-color-on-error",
+          "--sys-color-on-primary",
+          "--sys-color-on-primary-container",
+          "--sys-color-outline",
+          "--sys-color-outline-strong",
+          "--sys-color-primary",
+          "--sys-color-primary-container",
+          "--sys-color-primary-hover",
+          "--sys-motion-duration-short",
+          "--sys-motion-easing",
+          "--sys-shape-large",
+          "--sys-spacing-large",
+          "--sys-spacing-medium",
+          "--sys-spacing-small",
+          "--sys-spacing-xlarge",
+          "--sys-state-disabled-opacity",
+          "--sys-typescale-caption-size",
+          "--sys-typescale-label-font",
+          "--sys-typescale-label-size",
+          "--sys-typescale-label-weight"
+        ],
+        "utilities": []
+      }
+    },
+    {
+      "name": "checkbox",
+      "description": "The checkbox component.",
+      "status": "In Progress",
+      "file": "scss/_Checkbox.scss",
+      "blocks": [
+        "checkbox",
+        "div",
+        "org",
+        "w3"
+      ],
+      "variants": [
+        "color-primary",
+        "inline",
+        "large",
+        "pill",
+        "radio"
+      ],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "chips",
+      "description": "The chips component.",
+      "status": "In Progress",
+      "file": "scss/_Chips.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "dialog",
+      "description": "The dialog component.",
+      "status": "In Progress",
+      "file": "scss/_Dialog.scss",
+      "blocks": [
+        "modal"
+      ],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "divider",
+      "description": "The divider component.",
+      "status": "Ready",
+      "file": "scss/_Divider.scss",
+      "blocks": [
+        "css",
+        "divider",
+        "scss"
+      ],
+      "variants": [
+        "indented",
+        "space",
+        "thick"
+      ],
+      "dependencies": {
+        "variables": [
+          "--sys-border-width-thick",
+          "--sys-border-width-thin",
+          "--sys-color-outline-strong",
+          "--sys-color-surface-inverse",
+          "--sys-spacing-medium",
+          "--sys-spacing-small"
+        ],
+        "utilities": []
+      }
+    },
+    {
+      "name": "elevation",
+      "description": "The elevation component.",
+      "status": "In Progress",
+      "file": "scss/_Elevation.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "fab",
+      "description": "The fab component.",
+      "status": "In Progress",
+      "file": "scss/_FAB.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "focus",
+      "description": "The focus component.",
+      "status": "In Progress",
+      "file": "scss/_Focus.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "icon",
+      "description": "The icon component.",
+      "status": "Ready",
+      "file": "scss/_Icon.scss",
+      "blocks": [
+        "div",
+        "icon"
+      ],
+      "variants": [
+        "loader"
+      ],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "icon-button",
+      "description": "The icon-button component.",
+      "status": "In Progress",
+      "file": "scss/_IconButton.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "list",
+      "description": "The list component.",
+      "status": "Ready",
+      "file": "scss/_List.scss",
+      "blocks": [
+        "list"
+      ],
+      "variants": [
+        "dot-separated",
+        "nostyle"
+      ],
+      "dependencies": {
+        "variables": [
+          "--sys-color-on-surface",
+          "--sys-spacing-medium",
+          "--sys-spacing-small",
+          "--sys-typescale-body-small-size"
+        ],
+        "utilities": []
+      }
+    },
+    {
+      "name": "menu",
+      "description": "The menu component.",
+      "status": "In Progress",
+      "file": "scss/_Menu.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "progress",
+      "description": "The progress component.",
+      "status": "In Progress",
+      "file": "scss/_Progress.scss",
+      "blocks": [
+        "a",
+        "div",
+        "progress",
+        "radial",
+        "whole"
+      ],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "radio",
+      "description": "The radio component.",
+      "status": "In Progress",
+      "file": "scss/_Radio.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "ripple",
+      "description": "The ripple component.",
+      "status": "In Progress",
+      "file": "scss/_Ripple.scss",
+      "blocks": [],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "select",
+      "description": "The select component.",
+      "status": "In Progress",
+      "file": "scss/_Select.scss",
+      "blocks": [
+        "select"
+      ],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "slider",
+      "description": "The slider component.",
+      "status": "Ready",
+      "file": "scss/_Slider.scss",
+      "blocks": [
+        "js",
+        "scale",
+        "slider",
+        "splide"
+      ],
+      "variants": [],
+      "dependencies": {
+        "variables": [
+          "--sys-color-primary",
+          "--sys-color-primary-container",
+          "--sys-spacing-small",
+          "--sys-spacing-xxlarge"
+        ],
+        "utilities": []
+      }
+    },
+    {
+      "name": "switch",
+      "description": "The switch component.",
+      "status": "In Progress",
+      "file": "scss/_Switch.scss",
+      "blocks": [
+        "toggle"
+      ],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "tabs",
+      "description": "The tabs component.",
+      "status": "In Progress",
+      "file": "scss/_Tabs.scss",
+      "blocks": [
+        "tabs"
+      ],
+      "variants": [],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "text-field",
+      "description": "The text-field component.",
+      "status": "In Progress",
+      "file": "scss/_TextField.scss",
+      "blocks": [
+        "input"
+      ],
+      "variants": [
+        "large",
+        "show-hide"
+      ],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    },
+    {
+      "name": "tooltip",
+      "description": "The tooltip component.",
+      "status": "In Progress",
+      "file": "scss/_Tooltip.scss",
+      "blocks": [
+        "tooltip"
+      ],
+      "variants": [
+        "icon",
+        "text"
+      ],
+      "dependencies": {
+        "variables": [],
+        "utilities": []
+      }
+    }
+  ]
+}

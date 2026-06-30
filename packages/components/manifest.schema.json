@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://obake-ui.dev/manifest.schema.json",
+  "title": "Obake UI Component Manifest",
+  "type": "object",
+  "required": ["version", "components"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "string", "description": "Manifest format version." },
+    "generated": { "type": "string", "format": "date-time", "description": "ISO timestamp of the last generation." },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "description", "status", "file", "variants", "dependencies"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "description": "Stable kebab-case id (from the partial filename)." },
+          "description": { "type": "string", "description": "Human-authored summary. Preserved across regeneration." },
+          "status": {
+            "type": "string",
+            "enum": ["Draft", "In Progress", "Ready"],
+            "description": "Lifecycle state. Curated; preserved across regeneration."
+          },
+          "file": { "type": "string", "description": "Path to the SCSS partial, relative to the package root." },
+          "blocks": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Root BEM block selectors the component defines (auto-derived)."
+          },
+          "variants": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "BEM --modifier names (auto-derived)."
+          },
+          "dependencies": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "variables": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Design tokens consumed (--ref/--sys/--comp). Auto-derived."
+              },
+              "utilities": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Utility classes referenced, if any. Auto-derived."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
