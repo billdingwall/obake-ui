@@ -1,0 +1,9 @@
+@use "pkg:@obake-ui/variables" as *;
+
+.u-posRelative {
+  position: relative !important;
+}
+
+.u-posAbsolute {
+  position: absolute !important;
+}

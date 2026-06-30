@@ -1,0 +1,57 @@
+@use "pkg:@obake-ui/variables" as *;
+
+
+//------------------------------------------------------------//
+
+// * Tooltip Utility
+// * 1. Base CSS
+// * 2. Text & Icon Modifiers
+
+// TODO: add position Modifiers
+// TODO: add js function to automatically update position
+
+//------------------------------------------------------------//
+
+// * 1. Base CSS
+
+.tooltip {
+  position: relative;
+  cursor: pointer;
+  &:after{
+    content: attr(data-tooltip);
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 9999;
+    margin-top: $su-xxsmall;
+    width: scaleGrid(25);
+    padding: $su-medium;
+    border-radius: $su-small;
+    border-top-left-radius: 0;
+    border: 1px solid $cu-divider--light;
+    background: $cu-middleground;
+    box-shadow: $box-shadow-small;
+    font-style: normal;
+    font-size: $tu-base-fontSize;
+    font-weight: $tu-base-fontWeight;
+    white-space: normal;
+    text-align: left;
+    color: $cu-info;
+  }
+  &:hover:after,
+  &:focus:after {
+    display: block;
+  }
+}
+
+// * 2. Text & Icon Modifiers
+
+.tooltip--text,
+.tooltip--icon {
+  color: $color-links;
+}
+
+.tooltip--text {
+  text-decoration: underline;
+}

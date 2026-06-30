@@ -1,0 +1,34 @@
+//------------------------------------------------------------//
+
+// * Obake UI — Mixins
+// * 1. liner-gradient()  light gradient in support of an image bg
+// * 2. clear()           self-clears a parent of floated children
+// * 3. ss-pika()         CSS required for ss-pika icon font
+
+//------------------------------------------------------------//
+
+@mixin liner-gradient($from, $to, $default) {
+  background-color: $default;
+  background-image: linear-gradient(to bottom, $from, $to);
+}
+
+@mixin clear {
+  &:after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+}
+
+@mixin ss-pika {
+  font-family:                 "SSPika";
+  font-style:                    normal;
+  font-weight:                   normal;
+  text-decoration:                 none;
+  text-rendering:    optimizeLegibility;
+  line-height:                  inherit;
+  font-feature-settings:         "liga";
+  -webkit-font-smoothing:   antialiased;
+  vertical-align:                middle;
+  font-size:                      87.5%;
+}

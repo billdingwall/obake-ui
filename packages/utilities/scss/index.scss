@@ -1,0 +1,14 @@
+// @obake-ui/utilities — reset, base typography, grid, utility classes.
+@use "pkg:@obake-ui/variables" with ($responsive: true);
+@use "reset";
+@use "typography";
+@use "grid";
+@use "border";
+@use "color";
+@use "display";
+@use "flex";
+@use "max-width";
+@use "position";
+@use "size";
+@use "space";
+@use "text";

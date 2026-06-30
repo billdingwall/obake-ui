@@ -1,0 +1,125 @@
+:root {
+
+  // * 6. Typeface families
+  --ref-typeface-brand: 'Antonio', Helvetica, sans-serif; // display
+  --ref-typeface-plain: Helvetica, Arial, sans-serif;     // body
+
+  // * 7. Font weight scale
+  --ref-font-weight-regular:  400;
+  --ref-font-weight-medium:   600;
+  --ref-font-weight-bold:     700;
+
+  // * 8. Font size scale — perfect fourth (1.333) on a 20px base
+  --ref-font-size-100: 11px;
+  --ref-font-size-200: 15px;
+  --ref-font-size-300: 20px;
+  --ref-font-size-400: 27px;
+  --ref-font-size-500: 36px;
+  --ref-font-size-600: 47px;
+  --ref-font-size-700: 63px;
+  --ref-font-size-800: 84px;
+
+  // * 9. Line height scale
+  --ref-line-height-tight: 1.2;
+  --ref-line-height-base:  1.5;
+
+  // * 10. Spacing scale (8px grid)
+  --ref-spacing-0:  0px;
+  --ref-spacing-1:  1px;
+  --ref-spacing-2:  2px;
+  --ref-spacing-4:  4px;
+  --ref-spacing-8:  8px;
+  --ref-spacing-16: 16px;
+  --ref-spacing-24: 24px;
+  --ref-spacing-32: 32px;
+  --ref-spacing-40: 40px;
+  --ref-spacing-64: 64px;
+  --ref-spacing-80: 80px;
+
+  // * 11. Shape scale (corner radius)
+  --ref-shape-none:  0px;
+  --ref-shape-small: 2px;
+  --ref-shape-medium: 4px;
+  --ref-shape-large:  8px;
+  --ref-shape-full:   9999px;
+
+  // * 12. Motion — duration & easing
+  --ref-duration-short: 250ms;
+  --ref-duration-long:  750ms;
+  --ref-easing-standard: ease-in-out;
+}
+
+//------------------------------------------------------------//
+
+// * Obake UI — TIER 2: SYSTEM TOKENS  (--sys-*)
+//
+// * Semantic roles describing PURPOSE / INTENT. This is the ONLY tier
+// * where light/dark logic lives. System tokens MUST point to Tier 1
+// * reference tokens.
+//
+// * Formula: --sys-[category]-[role]-[variant/state]
+// * Light theme = :root.  Dark theme = [data-theme="dark"].
+
+//------------------------------------------------------------//
+
+:root {
+
+  // * 2. Typescale roles ------------------------------------- //
+  --sys-typescale-display-font:        var(--ref-typeface-brand);
+  --sys-typescale-display-size:        var(--ref-font-size-800);
+  --sys-typescale-display-weight:      var(--ref-font-weight-regular);
+
+  --sys-typescale-headline-font:       var(--ref-typeface-brand);
+  --sys-typescale-headline-size:       var(--ref-font-size-600);
+  --sys-typescale-headline-weight:     var(--ref-font-weight-regular);
+
+  --sys-typescale-title-font:          var(--ref-typeface-brand);
+  --sys-typescale-title-size:          var(--ref-font-size-400);
+  --sys-typescale-title-weight:        var(--ref-font-weight-medium);
+
+  --sys-typescale-body-font:           var(--ref-typeface-plain);
+  --sys-typescale-body-size:           var(--ref-font-size-300);
+  --sys-typescale-body-line-height:    var(--ref-line-height-base);
+
+  --sys-typescale-body-small-size:     var(--ref-font-size-200);
+  --sys-typescale-label-font:          var(--ref-typeface-plain);
+  --sys-typescale-label-size:          var(--ref-font-size-200);
+  --sys-typescale-label-weight:        var(--ref-font-weight-medium);
+  --sys-typescale-caption-size:        var(--ref-font-size-100);
+
+  // * 3. Spacing roles --------------------------------------- //
+  --sys-spacing-none:    var(--ref-spacing-0);
+  --sys-spacing-xsmall:  var(--ref-spacing-4);
+  --sys-spacing-small:   var(--ref-spacing-8);
+  --sys-spacing-medium:  var(--ref-spacing-16);
+  --sys-spacing-large:   var(--ref-spacing-24);
+  --sys-spacing-xlarge:  var(--ref-spacing-32);
+  --sys-spacing-xxlarge: var(--ref-spacing-64);
+  --sys-spacing-huge:    var(--ref-spacing-80);
+
+  // * 4. Shape roles ----------------------------------------- //
+  --sys-shape-none:      var(--ref-shape-none);
+  --sys-shape-small:     var(--ref-shape-small);
+  --sys-shape-medium:    var(--ref-shape-medium);
+  --sys-shape-large:     var(--ref-shape-large);
+  --sys-shape-full:      var(--ref-shape-full);
+
+  // * 5. Border width roles ---------------------------------- //
+  --sys-border-width-thin:   var(--ref-spacing-1);
+  --sys-border-width-medium: var(--ref-spacing-2);
+  --sys-border-width-thick:  var(--ref-spacing-4);
+
+  // * 6. State layer opacities ------------------------------- //
+  --sys-state-hover-opacity:    0.08;
+  --sys-state-focus-opacity:    0.12;
+  --sys-state-pressed-opacity:  0.16;
+  --sys-state-disabled-opacity: 0.40;
+
+  // * 7. Motion ---------------------------------------------- //
+  --sys-motion-duration-short: var(--ref-duration-short);
+  --sys-motion-duration-long:  var(--ref-duration-long);
+  --sys-motion-easing:         var(--ref-easing-standard);
+}
+
+
+

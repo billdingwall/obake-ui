@@ -1,0 +1,93 @@
+@use "pkg:@obake-ui/variables" as *;
+
+/*
+ * Slider Component
+ * Note: Assumes splide.js overrides, wrapping in SUIT CSS where possible.
+ *
+ * Skeletal HTML:
+ * <div class="splide slider">
+ *   <div class="splide__slider slider__slider">
+ *     <div class="splide__track slider__track">
+ *       <ul class="splide__list slider__list">
+ *         <li class="splide__slide slider__slide">...</li>
+ *       </ul>
+ *     </div>
+ *   </div>
+ * </div>
+ */
+
+.splide__arrows {
+    display: none;
+}
+
+button.splide__pagination__page {
+    background: var(--sys-color-primary);
+    height: var(--sys-spacing-small);
+    width: var(--sys-spacing-small);
+    opacity: 0.5;
+}
+
+button.splide__pagination__page.is-active {
+    background: var(--sys-color-primary);
+    opacity: 1;
+    transform: scale(1.25);
+}
+
+ul.splide__pagination {
+    bottom: var(--sys-spacing-small);
+}
+
+.slider__slide,
+.splide__slide {
+    padding-bottom: 0;
+}
+
+.splide {
+   padding-bottom: var(--sys-spacing-xxlarge); /* $su-lg4 */
+}
+
+div.splide__progress__bar {
+    height: var(--sys-spacing-small);
+    background: var(--sys-color-primary);
+}
+
+div.splide__progress {
+    margin-top: -8px;
+    z-index: 100;
+    position: relative;
+    /* rgba(variables.$cu-border, 0.24) */
+    background: var(--sys-color-primary-container);
+}
+
+.splide__toggle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: auto;
+    height: calc(var(--sys-spacing-small) * 10); /* sizing.scaleGrid(10) */
+    width: calc(var(--sys-spacing-small) * 10);
+}
+
+.splide__toggle {
+    background: transparent;
+    border: none;
+    color: var(--sys-color-primary);
+    z-index: -100;
+    opacity: 0;
+    transition: all .5s ease;
+    display: none;
+}
+
+.splide__toggle,
+.splide__toggle svg {
+    height: calc(var(--sys-spacing-small) * 10);
+    width: calc(var(--sys-spacing-small) * 10);
+    fill: currentColor;
+}
+
+.splide:hover .splide__toggle {
+    z-index: 100;
+    opacity: 1;
+}

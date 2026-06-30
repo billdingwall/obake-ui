@@ -1,0 +1,22 @@
+{
+  "name": "@obake-ui/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Obake UI browser showcase (VitePress).",
+  "scripts": {
+    "predev": "node scripts/generate-pages.mjs",
+    "dev": "vitepress dev",
+    "prebuild": "node scripts/generate-pages.mjs",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.3"
+  },
+  "dependencies": {
+    "@material/web": "^2.4.1",
+    "@obake-ui/components": "^0.0.0",
+    "@obake-ui/utilities": "^0.0.0",
+    "@obake-ui/variables": "^0.0.0"
+  }
+}

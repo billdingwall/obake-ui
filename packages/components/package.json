@@ -1,0 +1,31 @@
+{
+  "name": "@obake-ui/components",
+  "version": "0.0.0",
+  "description": "Obake UI component CSS (Material 3 aligned, unprefixed BEM) plus component mixins.",
+  "license": "ISC",
+  "sass": "scss/index.scss",
+  "style": "dist/components.css",
+  "main": "dist/components.css",
+  "exports": {
+    ".": {
+      "sass": "./scss/index.scss",
+      "style": "./dist/components.css",
+      "import": "./src/index.js",
+      "default": "./dist/components.css"
+    },
+    "./styles": "./dist/components.css",
+    "./manifest.json": "./manifest.json",
+    "./scss/*": "./scss/*"
+  },
+  "files": ["scss", "dist", "manifest.json", "manifest.schema.json"],
+  "sideEffects": ["**/*.css", "**/index.scss"],
+  "scripts": {
+    "build": "sass scss/index.scss:dist/components.css --pkg-importer=node --no-source-map",
+    "watch": "sass --watch scss/index.scss:dist/components.css --pkg-importer=node --no-source-map",
+    "manifest": "node scripts/generate-manifest.mjs"
+  },
+  "dependencies": {
+    "@obake-ui/variables": "^0.0.0"
+  },
+  "publishConfig": { "access": "public" }
+}

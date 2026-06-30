@@ -1,0 +1,125 @@
+@use "pkg:@obake-ui/variables" as *;
+
+//------------------------------------------------------------//
+
+// * ObakeButton — Custom Web Component implementation
+//
+// * TIER 3 component tokens (--comp-button-*) are co-located here
+// * and point ONLY to TIER 2 system tokens.
+//
+// * Block:     .ObakeButton
+// * Elements:  .ObakeButton-icon, .ObakeButton-label
+// * Modifiers: .ObakeButton--filled (default), --tonal, --outlined, --text
+// *            .ObakeButton--small, --large
+// * States:    :hover / :focus-visible (native), .is-disabled (JS)
+
+//------------------------------------------------------------//
+
+.ObakeButton {
+  // -- Component tokens (Tier 3 -> Tier 2) --
+  --comp-button-container-color:        var(--sys-color-primary);
+  --comp-button-container-color-hover:  var(--sys-color-primary-hover);
+  --comp-button-label-color:            var(--sys-color-on-primary);
+  --comp-button-outline-color:          transparent;
+  --comp-button-shape:                  var(--sys-shape-large);
+  --comp-button-height:                 var(--ref-spacing-40);
+  --comp-button-padding-inline:         var(--sys-spacing-large);
+  --comp-button-gap:                    var(--sys-spacing-small);
+  --comp-button-font:                   var(--sys-typescale-label-font);
+  --comp-button-font-size:              var(--sys-typescale-label-size);
+  --comp-button-font-weight:            var(--sys-typescale-label-weight);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--comp-button-gap);
+  height: var(--comp-button-height);
+  padding: 0 var(--comp-button-padding-inline);
+  border: var(--sys-border-width-thin) solid var(--comp-button-outline-color);
+  border-radius: var(--comp-button-shape);
+  background-color: var(--comp-button-container-color);
+  color: var(--comp-button-label-color);
+  font-family: var(--comp-button-font);
+  font-size: var(--comp-button-font-size);
+  font-weight: var(--comp-button-font-weight);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--sys-motion-duration-short) var(--sys-motion-easing),
+              border-color var(--sys-motion-duration-short) var(--sys-motion-easing);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--comp-button-container-color-hover);
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: var(--sys-border-width-medium) solid var(--sys-color-outline-strong);
+    outline-offset: var(--ref-spacing-2);
+  }
+
+  &.is-disabled,
+  &:disabled {
+    opacity: var(--sys-state-disabled-opacity);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+// * Element: leading/trailing icon
+
+.ObakeButton-icon {
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+// * Modifier: Tonal (secondary container)
+
+.ObakeButton--tonal {
+  --comp-button-container-color:       var(--sys-color-primary-container);
+  --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-primary-container), black 8%);
+  --comp-button-label-color:           var(--sys-color-on-primary-container);
+}
+
+// * Modifier: Outlined
+
+.ObakeButton--outlined {
+  --comp-button-container-color:       transparent;
+  --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-primary) 8%, transparent);
+  --comp-button-label-color:           var(--sys-color-primary);
+  --comp-button-outline-color:         var(--sys-color-outline);
+}
+
+// * Modifier: Text
+
+.ObakeButton--text {
+  --comp-button-container-color:       transparent;
+  --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-primary) 8%, transparent);
+  --comp-button-label-color:           var(--sys-color-primary);
+  --comp-button-padding-inline:        var(--sys-spacing-medium);
+}
+
+// * Modifier: Destructive
+
+.ObakeButton--error {
+  --comp-button-container-color:       var(--sys-color-error);
+  --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-error), black 12%);
+  --comp-button-label-color:           var(--sys-color-on-error);
+}
+
+// * Sizes
+
+.ObakeButton--small {
+  --comp-button-height:         var(--ref-spacing-32);
+  --comp-button-padding-inline: var(--sys-spacing-medium);
+  --comp-button-font-size:      var(--sys-typescale-caption-size);
+}
+
+.ObakeButton--large {
+  --comp-button-height:         var(--ref-spacing-64);
+  --comp-button-padding-inline: var(--sys-spacing-xlarge);
+  --comp-button-font-size:      var(--ref-font-size-400);
+}

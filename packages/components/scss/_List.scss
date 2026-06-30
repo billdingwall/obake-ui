@@ -1,0 +1,54 @@
+@use "pkg:@obake-ui/variables" as *;
+
+/*
+ * List Component
+ *
+ * Skeletal HTML:
+ * <ul class="list">
+ *   <li class="list__item">...</li>
+ * </ul>
+ * <ol class="list list--nostyle">...</ol>
+ * <ul class="list list--dot-separated">...</ul>
+ */
+
+/* SUIT CSS translation from raw HTML tags to explicit classes */
+.list {
+  padding-bottom: var(--sys-spacing-medium);
+  padding-left: var(--sys-spacing-medium);
+}
+
+.list:last-child {
+  padding-bottom: 0;
+}
+
+.list__item {
+  padding: var(--sys-spacing-small) 0;
+}
+
+.list--nostyle {
+  list-style: none;
+  padding: 0;
+}
+
+.list--dot-separated {
+  list-style: none;
+  padding: 0;
+}
+
+.list--dot-separated .list__item {
+  display: inline-block;
+  padding-right: var(--sys-spacing-medium);
+}
+
+.list--dot-separated .list__item:before {
+  content: '•';
+  display: inline-block;
+  color: var(--sys-color-on-surface);
+  font-size: var(--sys-typescale-body-small-size);
+  padding-right: var(--sys-spacing-medium);
+}
+
+.list--dot-separated .list__item:first-child:before {
+  content: '';
+  display: none;
+}

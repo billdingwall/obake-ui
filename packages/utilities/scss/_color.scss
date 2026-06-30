@@ -1,0 +1,44 @@
+@use "pkg:@obake-ui/variables" as *;
+
+//------------------------------------------------------------//
+
+// * Color utilities — reference --sys-* roles so they follow the
+// * active theme (light / [data-theme="dark"]). Atomic helpers may use
+// * system tokens directly (component tokens are unnecessary here).
+
+//------------------------------------------------------------//
+
+// * Text colors
+
+.u-color-primary    { color: var(--sys-color-primary) !important; }
+.u-color-secondary  { color: var(--sys-color-secondary) !important; }
+.u-color-tertiary   { color: var(--sys-color-tertiary) !important; }
+.u-color-success    { color: var(--sys-color-success) !important; }
+.u-color-error      { color: var(--sys-color-error) !important; }
+.u-color-warning    { color: var(--sys-color-warning) !important; }
+.u-color-on-surface { color: var(--sys-color-on-surface) !important; }
+.u-color-muted      { color: var(--sys-color-on-surface-variant) !important; }
+
+// * Link colors
+
+.u-link-error {
+  color: var(--sys-color-error) !important;
+  &:hover, &:active { color: color-mix(in srgb, var(--sys-color-error), black 12%) !important; }
+}
+
+.u-link-cascade * {
+  color: var(--sys-color-link) !important;
+  &:hover, &:active { color: var(--sys-color-link-hover) !important; }
+}
+
+// * Background colors
+
+.u-background-primary    { background-color: var(--sys-color-primary) !important; }
+.u-background-secondary  { background-color: var(--sys-color-secondary) !important; }
+.u-background-tertiary   { background-color: var(--sys-color-tertiary) !important; }
+.u-background-success    { background-color: var(--sys-color-success) !important; }
+.u-background-error      { background-color: var(--sys-color-error) !important; }
+.u-background-warning    { background-color: var(--sys-color-warning) !important; }
+.u-background-surface    { background-color: var(--sys-color-surface) !important; }
+.u-background-container  { background-color: var(--sys-color-surface-container) !important; }
+.u-background-inverse    { background-color: var(--sys-color-surface-inverse) !important; }

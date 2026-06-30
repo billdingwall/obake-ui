@@ -1,0 +1,9 @@
+// @obake-ui/variables — Sass API (emits NO CSS)
+//
+// Consumers: `@use "pkg:@obake-ui/variables" as *;` to access the Sass
+// functions, the reference $ref-* variables, and the legacy $cu-*/$su-*/
+// $tu-* bridge. The runtime CSS (custom properties, themes, @font-face)
+// lives in styles.scss / dist/variables.css and is loaded separately.
+@forward "functions";
+@forward "ref";
+@forward "sys-config";

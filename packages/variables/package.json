@@ -1,0 +1,36 @@
+{
+  "name": "@obake-ui/variables",
+  "version": "0.0.0",
+  "description": "Obake UI design tokens: Sass + CSS variables, themes, fonts, and Sass functions. No dependencies.",
+  "license": "ISC",
+  "sass": "scss/_index.scss",
+  "style": "dist/variables.css",
+  "main": "dist/variables.css",
+  "exports": {
+    ".": {
+      "sass": "./scss/_index.scss",
+      "style": "./dist/variables.css",
+      "default": "./dist/variables.css"
+    },
+    "./styles": "./dist/variables.css",
+    "./scss/*": "./scss/*"
+  },
+  "files": [
+    "scss",
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css",
+    "**/styles.scss"
+  ],
+  "scripts": {
+    "build": "sass scss/styles.scss:dist/variables.css --no-source-map --load-path=../../node_modules",
+    "generate:tokens": "tsx scripts/generate-tokens.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "^0.4.0"
+  }
+}

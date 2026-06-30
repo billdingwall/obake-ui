@@ -1,0 +1,31 @@
+//------------------------------------------------------------//
+
+// * Obake UI — TIER 1: REFERENCE TOKENS  (--ref-*)
+//
+// * THEME AGNOSTIC. The raw palette and scales: concrete values
+// * (hex, rem, fonts). These NEVER change with theme and NEVER point
+// * to other tokens.
+//
+// * Formula: --ref-[category]-[family]-[value]
+// * Source:  docs/Brand-Color.svg, Brand-Palette.svg, Brand-Type.svg
+//
+// * The SCSS $ref-* mirrors exist only so the compile-time bridge in
+// * config/_config.scss keeps resolving; authored CSS uses the custom
+// * properties below.
+
+//------------------------------------------------------------//
+
+// SCSS mirrors (compile-time bridge only) -------------------- //
+$ref-color-blue:      #28B1CC;
+$ref-color-blue-l2:   #F7F9FA;
+$ref-color-blue-d1:   #006A80;
+$ref-color-blue-d2:   #1B2426;
+$ref-color-white:     #FFFFFF;
+$ref-color-grey:      #BCC9CC;
+$ref-color-grey-d1:   #6C7C80;
+$ref-color-black:     #090A0A;
+$ref-color-green:     #29CC29;
+$ref-color-purple:    #9629CC;
+$ref-font-family-sans:    Helvetica, Arial, sans-serif;
+$ref-font-family-display: 'Antonio', Helvetica, sans-serif;
+

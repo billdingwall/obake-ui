@@ -1,0 +1,59 @@
+@use "pkg:@obake-ui/variables" as *;
+
+//------------------------------------------------------------//
+
+// * Obake UI — Base Typography
+// * Antonio (display) for headings, Helvetica (body) for content.
+// * Driven entirely by --sys-typescale-* roles.
+
+//------------------------------------------------------------//
+
+// * 1. Content
+
+body {
+  color: var(--sys-color-on-surface);
+  background-color: var(--sys-color-background);
+  font-family: var(--sys-typescale-body-font);
+  font-size: var(--sys-typescale-body-size);
+  line-height: var(--sys-typescale-body-line-height);
+}
+
+b,
+strong {
+  font-weight: var(--ref-font-weight-medium);
+}
+
+small {
+  color: var(--sys-color-on-surface-variant);
+  font-size: var(--sys-typescale-body-small-size);
+}
+
+a {
+  color: var(--sys-color-link);
+  cursor: pointer;
+  text-decoration: none;
+  background: transparent;
+
+  &:hover {
+    color: var(--sys-color-link-hover);
+  }
+}
+
+// * 2. Headings
+
+h1, h2, h3 {
+  font-family: var(--sys-typescale-headline-font);
+  color: var(--sys-color-on-primary-container);
+  line-height: var(--ref-line-height-tight);
+}
+
+h4, h5, h6 {
+  font-family: var(--sys-typescale-body-font);
+}
+
+h1 { font-size: var(--ref-font-size-800); }
+h2 { font-size: var(--ref-font-size-700); }
+h3 { font-size: var(--ref-font-size-600); }
+h4 { font-size: var(--ref-font-size-500); font-weight: var(--ref-font-weight-medium); }
+h5 { font-size: var(--ref-font-size-400); font-weight: var(--ref-font-weight-medium); }
+h6 { font-size: var(--ref-font-size-300); font-weight: var(--ref-font-weight-medium); }
