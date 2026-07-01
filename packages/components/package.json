@@ -1,7 +1,7 @@
 {
   "name": "@obake-ui/components",
   "version": "0.0.0",
-  "description": "Obake UI component CSS (Material 3 aligned, unprefixed BEM) plus component mixins.",
+  "description": "Obake UI component CSS (Material 3 aligned, SUIT CSS) plus component mixins.",
   "license": "ISC",
   "sass": "scss/index.scss",
   "style": "dist/components.css",

@@ -5,8 +5,8 @@ node_modules/
 packages/*/dist/
 
 # VitePress
-apps/docs/.vitepress/dist/
-apps/docs/.vitepress/cache/
+site/.vitepress/dist/
+site/.vitepress/cache/
 
 # OS / logs
 .DS_Store

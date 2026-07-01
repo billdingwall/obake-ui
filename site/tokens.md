@@ -1,7 +1,7 @@
 # Tokens
 
 Obake UI uses a Material 3 style **3-tier** token architecture, all `--` prefixed
-and defined in `@obake-ui/variables`. Full mapping: `design/TOKENS.md`.
+and defined in `@obake-ui/variables`. Full mapping: `requirements/technical-design.md`.
 
 | Tier | Prefix | Theme-aware? | Role |
 |---|---|---|---|
