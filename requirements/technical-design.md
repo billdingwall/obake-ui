@@ -1,17 +1,20 @@
 # Obake UI — Technical Design
 
-**Status:** Draft v2.0 (rewritten 2026-07-01, aligned with [PRD v0.3](product-requirements.md))
-**Related Docs:** [Product Requirements](product-requirements.md) · [Roadmap](roadmap.md)
+**Status:** Draft v2.1 (refined 2026-07-02, aligned with [PRD v0.5](product-requirements.md))
+**Related Docs:** [Product Requirements](product-requirements.md) · [Roadmap](roadmap.md) · [Project Management Tracker](project-management.md)
+
+> Open questions affecting this design are tracked exclusively in the [Project Management Tracker's Open Questions & Blockers register](project-management.md#open-questions--blockers) (referenced below as OQ-*n*), mapped to the roadmap phases they block.
 
 ## 1. Architecture Philosophy
 
-Obake UI is architected around one invariant: **production code is the single source of truth.** Every other surface — the Figma library, the documentation site, the in-Figma docs plugin, and the context AI assistants consume — is a *build artifact* derived from code. Nothing is hand-synchronized; anything hand-synchronized would drift.
+Obake UI is architected around one invariant: **production code is the single source of truth.** Every other surface — the Figma library, the documentation site, the Kitchen Sink prototype, the in-Figma docs plugin, and the context AI assistants consume — is a *build artifact* derived from code. Nothing is hand-synchronized; anything hand-synchronized would drift.
 
-Three architectural rules follow from this:
+Four architectural rules follow from this:
 
 1. **Everything downstream is generated.** The build emits machine-readable flat files (`tokens.json`, `manifest.json`, `drift-report.json`), and every downstream surface is a renderer of those files.
 2. **Compliance is mechanical.** SUIT CSS naming and token-tier rules are enforced by `obake lint`, so "compliant" is a verifiable build state — for human and AI contributions equally.
 3. **AI agents are first-class consumers.** Artifacts are designed for LLM parsing (flat structure, explicit relationships, embedded `ai_context` metadata), not retrofitted for it. An agent must be able to learn the system, generate against it, and verify its own output using only flat files and the CLI.
+4. **The system is built by its own target users.** Delivery is executed by AI coding agents — Claude Code, Google Antigravity, GitHub Copilot/Speckit (§6.4) — passing through exactly the same gates as any contribution. The enforcement pipeline is therefore exercised continuously by the development process itself.
 
 ### System touchpoint map
 
@@ -26,6 +29,7 @@ graph TB
     end
 
     DOCS["Documentation site<br/>(generated Markdown → VitePress)"]
+    KS["Kitchen Sink prototype<br/>(kitchen-sink.html)"]
     FIGMA["Figma component library<br/>(components, styles, variables)"]
     FDOC["Figma Docs Plugin<br/>(read-only renderer)"]
     DRIFT["drift-report.json"]
@@ -35,6 +39,7 @@ graph TB
     SCSS -->|build| ART
     WC -->|manifest registration| ART
     ART -->|docs pipeline| DOCS
+    ART -->|prototype generator| KS
     ART -->|sync plugin| FIGMA
     DOCS ---|same corpus| FDOC
     FDOC -->|renders inside| FIGMA
@@ -46,7 +51,7 @@ graph TB
     DRIFT -->|published to| FDOC
 ```
 
-Solid arrows are generation flows — always downstream of code. Dashed lines are the drift checks (§9) that verify each surface pair agrees.
+Solid arrows are generation flows — always downstream of code. Dashed lines are the drift checks (§9) that verify each surface pair agrees. The Kitchen Sink has no drift check of its own: it is regenerated from the artifacts on every build and gated for freshness (`docs/coverage`), so it cannot diverge.
 
 ## 2. Monorepo & Package Architecture
 
@@ -57,13 +62,15 @@ obake-ui/
 ├── package.json              # private root: npm workspaces + build orchestration
 ├── packages/
 │   ├── variables/            # @obake-ui/variables — tokens, themes, fonts, Sass API
+│   │   └── scss/_theme.config.scss   # centralized theme config (override layer, §3.6)
 │   ├── utilities/            # @obake-ui/utilities — utility classes (u-*), reset, base type
 │   ├── components/           # @obake-ui/components — component CSS + Web Components
-│   ├── cli/                  # @obake-ui/cli — build, lint, manifest, figma-sync commands
+│   ├── cli/                  # @obake-ui/cli — build, lint, manifest, prototype, figma-sync
 │   └── ai-skills/            # @obake-ui/ai-skills — LLM context prompts
 ├── site/                     # VitePress documentation (private workspace)
-├── requirements/             # product docs, brand assets, roadmap
-└── CLAUDE.md                 # AI agent guidance
+│   └── scripts/              # generate-pages.mjs, generate-prototype.mjs
+├── requirements/             # product docs, brand assets, roadmap, tracker
+└── CLAUDE.md                 # AI agent instructions (delivery workflow, §6.4)
 ```
 
 ### 2.2 Package dependency graph
@@ -97,14 +104,15 @@ npm run build   # variables → utilities → components
 
 | Package | Build command | Notes |
 |---|---|---|
-| variables | `sass scss/styles.scss:dist/variables.css --no-source-map --load-path=../../node_modules` | Self-contained; also runs `generate-tokens.mjs` |
+| variables | `sass scss/styles.scss:dist/variables.css --no-source-map --load-path=../../node_modules` | Self-contained; also runs `generate-tokens.mjs` (applies the theme config, §3.6) |
 | utilities | `sass scss/index.scss:dist/utilities.css --pkg-importer=node --no-source-map` | Resolves `pkg:@obake-ui/variables` |
 | components | `sass scss/index.scss:dist/components.css --pkg-importer=node --no-source-map` | Resolves `pkg:@obake-ui/variables`; also runs `generate-manifest.mjs` |
 
 **Key mechanics:**
 - **`pkg:` importer:** `@use "pkg:@obake-ui/variables"` resolves via workspace symlink + `exports.sass` in each `package.json`.
 - **`@use` vs `@forward`:** Bundle indexes `@use` partials (emits CSS). `@forward` re-exports Sass APIs without emitting.
-- **Dual output:** Each package ships compiled `dist/*.css` *and* its `scss/` source, so consumers can take pre-built CSS or integrate at the Sass level.
+- **Dual output:** Each package ships compiled `dist/*.css` *and* its `scss/` source, so consumers can take pre-built CSS or integrate at the Sass level (including theme config overrides via `@use … with`, §3.6).
+- **Prototype output:** `obake prototype` (§8.4) runs after the package builds and emits the Kitchen Sink from the fresh artifacts.
 
 ### 2.4 Runtime CSS load order
 
@@ -169,24 +177,26 @@ Every visual property resolves through this chain. That is what makes runtime th
 
 ### 3.2 Generation pipeline (`generate-tokens.mjs`)
 
-A single generator script consumes the token source definitions and emits **both** representations atomically, so the CSS and the AI dictionary can never disagree:
+A single generator script consumes the token source definitions **plus the resolved theme config (§3.6)** and emits **both** representations atomically, so the CSS and the AI dictionary can never disagree:
 
 ```mermaid
 graph LR
     SEED["Seed definitions<br/>(brand colors, type scale,<br/>spacing grid, motion)"]
+    CONF["_theme.config.scss<br/>(seed + role overrides, §3.6)"]
     HCT["HCT palette generation<br/>@material/material-color-utilities"]
     GEN["generate-tokens.mjs"]
-    SCSSOUT["scss/_color-tokens-generated.scss<br/>(CSS custom properties,<br/>:root + [data-theme='dark'])"]
-    JSONOUT["dist/tokens.json<br/>(flattened dictionary<br/>+ ai_context metadata)"]
+    SCSSOUT["scss/_color-tokens-generated.scss<br/>(CSS custom properties,<br/>:root + [data-theme='dark']<br/>+ theme override block)"]
+    JSONOUT["dist/tokens.json<br/>(flattened dictionary<br/>+ ai_context metadata,<br/>themed values)"]
 
+    CONF --> GEN
     SEED --> HCT --> GEN
     SEED --> GEN
     GEN --> SCSSOUT
     GEN --> JSONOUT
 ```
 
-- **HCT color generation:** reference palettes derive from seed colors via `@material/material-color-utilities`, preserving tonal relationships and contrast across light/dark.
-- **Single source, dual emission:** one run writes the SCSS partial *and* `tokens.json`. There is no separate "export tokens" step to forget.
+- **HCT color generation:** reference palettes derive from seed colors via `@material/material-color-utilities`, preserving tonal relationships and contrast across light/dark. Config-supplied seeds feed the same generator, so a themed `--ref-*` palette keeps its tonal guarantees.
+- **Single source, dual emission:** one run writes the SCSS partial *and* `tokens.json`. There is no separate "export tokens" step to forget — and theme config values land in both outputs in the same run.
 - **Metadata enforcement:** a token definition missing `description` or `ai_context` fails generation (surfaced through `obake lint`, §5.2), so incomplete metadata can never reach either output.
 
 ### 3.3 `tokens.json` — the AI-readable dictionary
@@ -213,7 +223,7 @@ Flattened (no nesting an LLM must traverse), one entry per token, every entry se
 }
 ```
 
-`points_at` makes the tier chain explicit in data — an agent (or the Figma sync, or the docs generator) can walk `--comp-*` → `--sys-*` → `--ref-*` without parsing SCSS. `contrast_requirement` makes AA contrast mechanically checkable (PRD §7.5).
+`points_at` makes the tier chain explicit in data — an agent (or the Figma sync, or the docs generator, or the Kitchen Sink) can walk `--comp-*` → `--sys-*` → `--ref-*` without parsing SCSS. `contrast_requirement` makes AA contrast mechanically checkable (PRD §7.5).
 
 ### 3.4 Token mapping tables
 
@@ -252,11 +262,48 @@ Deprecated `--sys-*` property renames:
 | `color-text-muted` | `color-on-surface-variant` |
 | `color-border` | `color-outline-strong` |
 
+### 3.6 Theme configuration layer (`_theme.config.scss`)
+
+The **supported** compile-time surface — replacing what the deprecated bridge (§3.5) did badly — is a single, centralized SCSS config file that acts as an **override layer on top of the three-tier pipeline**. The full tier library and structure are retained under every theme; the config changes the *values* custom properties hold, never how components consume them.
+
+**File:** `packages/variables/scss/_theme.config.scss` — flat `!default` Sass variables in three groups:
+
+```scss
+// ── 1 · Seeds — regenerate the --ref-* palette/scales via HCT ─────────
+$theme-seed-primary:   #006879 !default;
+$theme-seed-error:     #ba1a1a !default;
+$theme-typeface-brand: "Antonio" !default;
+$theme-typeface-plain: "Helvetica" !default;
+$theme-scale-ratio:    1.333 !default;   // type scale (perfect fourth)
+$theme-spacing-base:   8px !default;     // spacing grid
+
+// ── 2 · System role overrides — re-emit specific --sys-* values ───────
+$theme-sys-overrides:      () !default;  // e.g. (color-primary: #7c4dff)
+$theme-sys-overrides-dark: () !default;  // per-mode override, optional
+
+// ── 3 · Component overrides — re-emit specific --comp-* values ────────
+$theme-comp-overrides: () !default;      // e.g. (button-radius: var(--sys-shape-full))
+```
+
+**Consumption paths (two, same semantics):**
+
+1. **Sass-level:** `@use "pkg:@obake-ui/variables" as * with ($theme-seed-primary: #7c4dff);` — for consumers integrating at the SCSS layer.
+2. **CLI-level:** `obake build --theme ./obake.theme.scss` — the consumer's config file contains only overrides of the variables above. Because the config format is deliberately *flat and declarative* (no logic, no nesting), `generate-tokens.mjs` parses it statically: the seed group feeds HCT regeneration of the `--ref-*` palette; the override maps are emitted as a custom-property redeclaration block **after** the base `:root` and `[data-theme="dark"]` declarations (`$theme-sys-overrides-dark` emits into the dark block).
+
+**Pipeline interaction:** the config is an *input to the same single generation run* (§3.2). Themed values therefore land simultaneously in the compiled CSS, in `tokens.json` (so AI lookup, docs, and the Kitchen Sink reflect the theme), and — Phase 3 — in the Figma variable sync (custom themes map to additional Sys-collection modes, §7.3). There is no secondary "apply theme" step that could drift.
+
+**Invariants:**
+
+- Components consume **only** `var(--comp-*)` → `var(--sys-*)` — unchanged, enforced by `tokens/comp-points-sys`. No component ever references a `$theme-*` variable; this is **not** a return of the deprecated bridge.
+- Override map keys must name existing `--sys-*` / `--comp-*` tokens: unknown keys fail the build via lint rule `theme/valid-keys` (§5.2), so a typo cannot silently no-op.
+- Seed overrides never bypass HCT: a themed `--ref-*` palette preserves tonal relationships and the `contrast_requirement` checks stay meaningful.
+- Runtime theming (redeclaring `--sys-*`/`--comp-*` custom properties, PRD §8.5) remains fully supported and orthogonal — the config is the build-time path for producing a complete distributable theme; runtime overrides are the zero-rebuild path.
+
 ## 4. Component Architecture & Manifest Pipeline
 
 ### 4.1 SUIT CSS structure
 
-All components use **unprefixed PascalCase** SUIT CSS (namespace prefix deferred to v2):
+All components use **unprefixed PascalCase** SUIT CSS (namespace prefix deferred to v2, tracker OQ-5):
 
 | Pattern | Syntax | Example |
 |---|---|---|
@@ -311,19 +358,20 @@ Each manifest entry records:
 }
 ```
 
-The manifest is consumed by four systems: the **docs generator** (per-component pages, §8), the **Figma sync** (component/variant structure, §7), the **AI Skills** (generation vocabulary, §6), and **drift checks** (structural comparison, §9). One registry, four renderers — the same pattern as the token dictionary.
+The manifest is consumed by five systems: the **docs generator** (per-component pages, §8), the **Kitchen Sink generator** (component panels, §8.4), the **Figma sync** (component/variant structure, §7), the **AI Skills** (generation vocabulary, §6), and **drift checks** (structural comparison, §9). One registry, five renderers — the same pattern as the token dictionary.
 
 ## 5. Enforcement: `obake lint`
 
-Lint is the load-bearing wall of the architecture. The Figma sync, docs coverage, and AI generation guarantees are only trustworthy because compliance is machine-checked at build time. Lint failures **block merge** — intra-surface drift (PRD §12.1) is prevented, not monitored.
+Lint is the load-bearing wall of the architecture. The Figma sync, docs coverage, and AI generation guarantees are only trustworthy because compliance is machine-checked at build time. Lint failures **block merge** — intra-surface drift (PRD §12.1) is prevented, not monitored. Under the agent delivery model (§6.4), lint is equally the agents' *self-verification harness*: an agent runs `obake lint` locally before opening a PR, and rule-named violations are the feedback loop it iterates against.
 
 ### 5.1 CLI commands
 
 | Command | Description |
 |---|---|
-| `obake build` | Compile all SCSS packages in dependency order + run token & manifest generation |
-| `obake lint` | Validate SUIT naming, token usage, metadata, and parity (rules below) |
+| `obake build [--theme <file>]` | Compile all SCSS packages in dependency order + run token & manifest generation; `--theme` applies a theme config (§3.6) |
+| `obake lint` | Validate SUIT naming, token usage, metadata, theme config keys, and parity (rules below) |
 | `obake manifest` | Regenerate `manifest.json`; fails if output differs from committed file (freshness gate) |
+| `obake prototype [--theme <file>]` | Generate the Kitchen Sink static prototype from current artifacts (§8.4); `--theme` renders a custom-theme preview |
 | `obake figma-sync` | Push current artifacts to the Figma library (Phase 3; invoked by CI, §7.4) |
 
 ### 5.2 Lint rule set
@@ -340,19 +388,22 @@ Lint is the load-bearing wall of the architecture. The Figma sync, docs coverage
 | `tokens/no-deprecated-bridge` | No `$cu-*` / `$su-*` / `$tu-*` usage | `color: $cu-text` |
 | `tokens/no-scale-color` | Color states use `color-mix()`, not compile-time `scaleColor()` | `scaleColor($primary, 10%)` |
 | `tokens/metadata-required` | Every token has `description` + `ai_context` | Token with empty description |
+| `theme/valid-keys` | Theme config override keys name existing `--sys-*`/`--comp-*` tokens; seed variables are from the closed set (§3.6) | `(color-primry: #7c4dff)` typo key |
 | `scss/no-import` | `@use` only, never `@import` | `@import "variables"` |
 | `manifest/fresh` | Committed `manifest.json` matches regenerated output | Component added without manifest update |
 | `wc/class-parity` | Web Component render output uses exactly the manifest-registered classes | Wrapper emitting `.Btn` |
-| `docs/coverage` | Every manifest entry / token / utility / CLI command has a generated docs page (runs in docs build) | Merged component, no page |
+| `docs/coverage` | Every manifest entry / token / utility / CLI command has a generated docs page, and the Kitchen Sink was regenerated in the current build (runs in docs build) | Merged component, no page; stale `kitchen-sink.html` |
+
+**Implementation mechanics:** rules run over a `postcss-scss` AST of the *source* partials (not compiled output), so violation locations map to authored code. Selector rules (`suit/*`) walk rule nodes; declaration rules (`tokens/*`) walk declarations and resolve `var()` chains against the generated token list; `theme/valid-keys` statically parses the config file's flat variable set; `manifest/fresh` and `wc/class-parity` diff generated structures. Violations print one line each — `rule-name  path/to/_File.scss:line:col  message` — a format chosen to be equally parseable by CI annotations and by agents iterating on feedback. Exit codes: `0` clean, `1` violations found, `2` configuration/internal error. CI treats any non-zero exit as merge-blocking.
 
 ### 5.3 Where each gate runs
 
 ```mermaid
 graph LR
-    DEV["PR opened<br/>(human or AI author)"]
-    LINT["obake lint<br/>(SUIT + tokens + parity)"]
+    DEV["PR opened<br/>(agent or human author)"]
+    LINT["obake lint<br/>(SUIT + tokens + theme + parity)"]
     BUILD["obake build<br/>(Sass compile + generators)"]
-    DOCSGATE["docs build<br/>(coverage enforcement)"]
+    DOCSGATE["docs build<br/>(coverage enforcement +<br/>Kitchen Sink freshness)"]
     MERGE["merge to main"]
     POST["post-merge pipeline<br/>(docs deploy + Figma sync, §7.4)"]
 
@@ -373,6 +424,8 @@ Pre-packaged LLM context files (Markdown system prompts + references into the fl
 | **Token Lookup** | Resolve a design intent ("hovered primary action background") to the correct token via `ai_context` fields | `tokens.json` |
 | **Design QA** | Validate existing markup/styles against the dictionary and naming rules; explain violations | `tokens.json`, `manifest.json`, lint rule set |
 
+Distribution beyond npm-packaged context files (hosted MCP server, registry entries) is tracked as OQ-1.
+
 ### 6.2 Zero-shot generation loop
 
 ```mermaid
@@ -387,7 +440,7 @@ sequenceDiagram
     LLM->>Dev: SUIT-compliant HTML/SCSS<br/>(only --comp-*/--sys-* tokens)
     Dev->>CLI: obake lint
     CLI-->>Dev: pass (first try = benchmark success)<br/>fail → violations fed back to LLM
-    Dev->>Dev: merge → manifest picks up component →<br/>docs page generates → Figma sync includes it
+    Dev->>Dev: merge → manifest picks up component →<br/>docs page + Kitchen Sink regenerate →<br/>Figma sync includes it
 ```
 
 The loop is closed: the AI **reads** the artifacts as context, **writes** code the linter verifies, and the merged result **regenerates** the artifacts the next generation reads. AI assistants also author the `description`/`ai_context` metadata that `tokens/metadata-required` enforces — the machine documents the system it builds.
@@ -399,6 +452,38 @@ A fixed benchmark prompt suite (Phase 2, [roadmap](roadmap.md)) runs this loop p
 - `tokens.json` and `manifest.json` ship **inside the npm packages** — agents consume them offline, no scraping.
 - The docs site emits a generated **`llms.txt`** index pointing agents at every artifact and its purpose.
 - `drift-report.json` is committed by CI, so an agent can answer "is Button in sync with Figma?" by reading a file.
+
+### 6.4 Agent-driven delivery workflow (Epic 0)
+
+The system is **delivered by AI coding agents**, with human domain leads (Code / Figma / Docs, per the [tracker](project-management.md)) acting as accountable reviewers. Three tools cover distinct roles:
+
+| Tool | Role in delivery | Context source |
+|---|---|---|
+| **Claude Code** | Primary implementation agent: executes tracker tasks end-to-end — SCSS/JS implementation, artifact regeneration, pre-flight `obake lint` + `obake build`, PR authoring | `CLAUDE.md` (repo-level agent instructions: conventions, build commands, refactor rules) |
+| **Google Antigravity** | Agent-first IDE for work requiring **browser verification**: docs site rendering, Kitchen Sink visual checks (light/dark, theme configs), Figma plugin UI walkthroughs (Phase 3) | Same repo + managed browser |
+| **GitHub Copilot / Speckit** | **Spec-driven decomposition**: Speckit converts epic acceptance criteria (drawn from PRD §7.3 DoD and §12.2 metrics) into executable task specs referencing exact PRD/TDD sections; Copilot provides in-editor completion and PR review annotations | Tracker tasks + this document suite |
+
+**Workflow per tracker task:**
+
+```mermaid
+graph LR
+    TASK["Tracker task<br/>+ acceptance criteria"]
+    SPEC["Speckit spec<br/>(scoped, PRD/TDD-referenced)"]
+    IMPL["Claude Code / Antigravity<br/>implementation"]
+    PRE["Agent pre-flight:<br/>obake lint + obake build"]
+    PR["PR"]
+    GATES["Gate pipeline (§5.3)"]
+    REVIEW["Human lead review"]
+    MAIN["merge to main"]
+
+    TASK --> SPEC --> IMPL --> PRE --> PR --> GATES --> REVIEW --> MAIN
+```
+
+Design consequences:
+
+- **The gates are the agent harness.** Rule-named lint output (§5.2) is designed to be fed back to an agent verbatim; an agent iterates locally until pre-flight passes, so PRs arrive gate-clean and human review is judgment, not correction.
+- **No agent-privileged paths.** Agents have no merge rights and no gate bypasses; the pipeline is identical for any author (§5.3). Any task can fall back to human implementation with zero process change.
+- **Dogfooding is the point.** The delivery loop *is* the consumer loop (§6.2) run at production intensity — weaknesses in the artifacts, skills, or lint feedback surface as delivery friction long before an external team hits them.
 
 ## 7. Code-to-Figma Pipeline (Phase 3)
 
@@ -456,9 +541,10 @@ The CSS theming model translates one-to-one into Figma variable modes:
 |---|---|
 | `:root { --sys-color-primary: var(--ref-palette-primary-40) }` | **Sys** collection, mode **Light**: `sys/color/primary → ref/palette/primary-40` |
 | `[data-theme="dark"] { --sys-color-primary: var(--ref-palette-primary-80) }` | **Sys** collection, mode **Dark**: same variable, different ref alias |
+| Theme config custom theme (§3.6) | Additional mode(s) on the **Sys** collection, generated from the themed `tokens.json` |
 | Components consume only `--comp-*` → `--sys-*` | Component fills/strokes bind only to Comp/Sys variables |
 
-Because components never bind to Ref directly (enforced in CSS by `tokens/comp-points-sys` and in Figma by the plugin's validation pass), a designer switching a frame's mode from Light to Dark re-themes every component instance with zero component edits — the exact behavior `[data-theme="dark"]` produces at runtime. Custom themes (consumer `--sys-*` overrides, PRD §8.5) map to additional modes on the Sys collection.
+Because components never bind to Ref directly (enforced in CSS by `tokens/comp-points-sys` and in Figma by the plugin's validation pass), a designer switching a frame's mode from Light to Dark — or to a custom theme mode — re-themes every component instance with zero component edits: the exact behavior `[data-theme="dark"]` (or a theme config build) produces at runtime.
 
 ### 7.4 CI trigger & sync workflow (< 2-minute budget)
 
@@ -483,7 +569,7 @@ sequenceDiagram
 
 Design decisions that protect the 2-minute target:
 
-- **Delta sync, not regeneration.** The worker diffs `manifest.json`/`tokens.json` against the hash recorded at last successful sync and touches only changed entities. (Full regeneration remains available as a manual recovery command; see PRD Open Question §17.2.)
+- **Delta sync, not regeneration.** The worker diffs `manifest.json`/`tokens.json` against the hash recorded at last successful sync and touches only changed entities. (Full regeneration remains available as a manual recovery command; delta edge cases such as mass token renames are tracked as OQ-2.)
 - **Variables before components**, so newly bound components never reference missing variables mid-sync.
 - **Post-sync verification is part of the sync.** The drift check runs immediately after publish; a sync that "succeeded" but left variance alerts rather than silently passing.
 - **Failure mode:** a failed sync never leaves the library half-updated — variable and component upserts are staged and published as one library version. Failed runs alert; the library stays on the previous version (stale-but-consistent beats partially-synced).
@@ -498,10 +584,11 @@ The entire documentation system — sources, generated pages, and status data �
 |---|---|---|
 | Authored guides (getting started, architecture, contribution) | Markdown | Hand-written (the only hand-written layer, kept thin) |
 | Token / component / utility / CLI references | Markdown | **Generated** by the docs pipeline |
+| Kitchen Sink prototype | Self-contained static HTML (`kitchen-sink.html`) | **Generated** by `obake prototype` (§8.4) |
 | Structured data | JSON / YAML | `tokens.json`, `manifest.json`, `drift-report.json`, page frontmatter |
 | Agent index | `llms.txt` | Generated |
 
-VitePress is a *renderer* of these files, not their home. The corpus is version-controlled, diffable in PRs, greppable, consumable by AI agents with plain file tools, and portable to any other static site generator unchanged.
+VitePress is a *renderer* of these files, not their home. The corpus is version-controlled, diffable in PRs, greppable, consumable by AI agents with plain file tools, and portable to any other static site generator unchanged. The Kitchen Sink is one step more independent: a single file that opens in a browser with no server at all.
 
 ### 8.2 Generation pipeline
 
@@ -517,10 +604,12 @@ graph LR
     end
 
     GEN["site/scripts/generate-pages.mjs<br/>(extended)"]
+    PROTO["site/scripts/generate-prototype.mjs<br/>(obake prototype)"]
     MD["Generated Markdown pages<br/>(committed corpus)"]
-    GATE{"Coverage gate:<br/>every entry has a page +<br/>required metadata?"}
+    KSF["kitchen-sink.html"]
+    GATE{"Coverage gate:<br/>every entry has a page +<br/>required metadata +<br/>prototype fresh?"}
     VP["VitePress build"]
-    SITE["Docs site<br/>(+ llms.txt)"]
+    SITE["Docs site<br/>(+ llms.txt + Kitchen Sink)"]
 
     MAN --> GEN
     TOK --> GEN
@@ -528,34 +617,61 @@ graph LR
     CLIDEF --> GEN
     SKILLS --> GEN
     DR --> GEN
+    MAN --> PROTO
+    TOK --> PROTO
+    USCSS --> PROTO
     GEN --> MD --> GATE
+    PROTO --> KSF --> GATE
     GATE -->|pass| VP --> SITE
     GATE -->|fail| X["Build fails — merge blocked"]
 ```
 
-- **Trigger:** docs rebuild and deploy on every merge to main — the same trigger as the Figma sync, so code, Figma, and docs update in one motion.
-- **Coverage enforcement (`docs/coverage`):** the gate walks `manifest.json`, `tokens.json`, the utilities' emitted classes, and the CLI's registered commands, and fails the build if any entry lacks a generated page or its required metadata. Missing *descriptions* are caught even earlier, at the artifact level (`tokens/metadata-required` in `obake lint`) — quality pressure stays on the source, not the docs.
+- **Trigger:** docs (and the Kitchen Sink) rebuild and deploy on every merge to main — the same trigger as the Figma sync, so code, Figma, and docs update in one motion.
+- **How VitePress consumes the manifest:** `generate-pages.mjs` runs as a pre-build step. It reads `manifest.json` and `tokens.json`, emits one Markdown file per entry with structured frontmatter (`title`, `category`, `status`, consumed tokens, and — Phase 3 — drift state), and injects each component's registered `pattern` HTML into a live-example container component so the rendered page shows the real markup styled by the real packaged CSS. `site/.vitepress/config.mjs` derives the sidebar from the same manifest at config-load time — navigation is generated from the registry, so it structurally cannot omit a page the coverage gate requires.
+- **Coverage enforcement (`docs/coverage`):** the gate walks `manifest.json`, `tokens.json`, the utilities' emitted classes, and the CLI's registered commands, and fails the build if any entry lacks a generated page or its required metadata — or if `kitchen-sink.html` was not regenerated from the current artifacts (freshness hash). Missing *descriptions* are caught even earlier, at the artifact level (`tokens/metadata-required` in `obake lint`) — quality pressure stays on the source, not the docs.
 - **Component pages** compose: live interactive example, static HTML pattern, SUIT class API, consumed `--comp-*` tokens (walked via `points_at`), Web Component attributes/events, refactor status, and (Phase 3) drift badge.
 
 ### 8.3 Dual-audience rendering
 
-One corpus, three renderers:
+One corpus, four renderers:
 
 ```mermaid
 graph TB
     CORPUS["Documentation corpus<br/>(flat files: generated Markdown +<br/>tokens.json · manifest.json · drift-report.json)"]
     VP["VitePress site<br/>→ developers"]
+    KS["Kitchen Sink prototype<br/>→ everyone, at a glance"]
     FDOC["Obake Figma Docs Plugin<br/>→ designers, inside Figma"]
     AGENT["Direct artifact reads via llms.txt<br/>→ AI agents"]
 
     CORPUS --> VP
+    CORPUS --> KS
     CORPUS --> FDOC
     CORPUS --> AGENT
 ```
 
 - **VitePress site (developers):** full rendered site with live examples.
-- **Figma Docs Plugin (designers):** read-only renderer running inside Figma. On component selection it fetches that component's manifest entry + docs content and displays variants, states, usage guidance, and the Web Component API; a foundations view browses styles/variables with their `ai_context` descriptions; a drift badge shows the component's current sync state. It renders the *same* corpus — it is not a second source of truth and accepts no edits.
+- **Kitchen Sink (all personas):** the single-page holistic view (§8.4), linked from the site nav and openable standalone.
+- **Figma Docs Plugin (designers):** read-only renderer running inside Figma. On component selection it fetches that component's manifest entry + docs content and displays variants, states, usage guidance, and the Web Component API; a foundations view browses styles/variables with their `ai_context` descriptions; a drift badge shows the component's current sync state. It renders the *same* corpus — it is not a second source of truth and accepts no edits. (One plugin with two modes vs two plugins: OQ-7.)
 - **AI agents:** consume the artifacts directly (shipped in the npm packages; indexed by `llms.txt`). No scraping, no API.
+
+### 8.4 Kitchen Sink prototype (`obake prototype`)
+
+A single, self-contained static page — `kitchen-sink.html` — rendering the **entire design system at once** to give a holistic sense of the system that per-page docs cannot: every variable, every style, every component, side by side, in both themes.
+
+**Generation:** `site/scripts/generate-prototype.mjs`, exposed as `obake prototype`, runs after the package builds and composes the page purely from artifacts:
+
+| Section | Source | Rendering |
+|---|---|---|
+| **Tokens** | `tokens.json` | All three tiers: color swatches (light + dark resolved values), type scale specimens, spacing/shape/motion scales, each labelled with its `css_property` and `points_at` chain |
+| **Styles** | `@obake-ui/utilities` SCSS | Every `u-*` utility with a rendered example; base typography specimen |
+| **Components** | `manifest.json` | Every registered `pattern`, grouped by category (§ PRD 7.2), expanded into its full modifier × state matrix |
+
+**Mechanics:**
+
+- The page inlines the three compiled stylesheets in the canonical load order (§2.4), so it is one file with zero external requests — it opens from disk, deploys as a static asset, and is linked from the docs site nav.
+- A **light/dark toggle** flips `[data-theme]` on the page root — this is the designated verification surface for DoD item 5 (renders correctly in both themes).
+- `obake prototype --theme ./obake.theme.scss` builds the page against a theme config (§3.6) — the standard way to **preview a custom theme** across the whole system before shipping it.
+- **Completeness is structural:** because every section is generated from the same artifacts the gates enforce, a shipped token, utility, or manifest entry *cannot* be absent. The `docs/coverage` gate additionally asserts the committed page was regenerated from the current artifact hashes (freshness).
 
 ## 9. Drift Reporting Architecture
 
@@ -563,7 +679,7 @@ graph TB
 
 Per PRD §12.1, drift splits into two classes with different mechanics:
 
-- **Intra-surface drift** (within Code, Figma, or Docs) is **prevented** by build-time gates — `obake lint`, `manifest/fresh`, `docs/coverage`, and the plugin's binding validation. It blocks merge and therefore cannot accumulate.
+- **Intra-surface drift** (within Code, Figma, or Docs) is **prevented** by build-time gates — `obake lint`, `manifest/fresh`, `docs/coverage` (including Kitchen Sink freshness), and the plugin's binding validation. It blocks merge and therefore cannot accumulate.
 - **Inter-surface drift** (between Code, Figma, Docs) is **measured** by scheduled CI checks, because the surfaces update through independent mechanisms that can partially fail.
 
 ### 9.2 Inter-surface check pipeline
@@ -599,7 +715,7 @@ graph TB
 
 Check mechanics:
 
-- **Code ↔ Figma:** pull the library's variables and component structure via the Figma REST API; compare variable values against `tokens.json` (resolved per mode against light/dark values) and component/variant/binding structure against `manifest.json`. Variance = % of compared entities that mismatch.
+- **Code ↔ Figma:** pull the library's variables and component structure via the Figma REST API; compare variable values against `tokens.json` (resolved per mode against light/dark — and any custom-theme — values) and component/variant/binding structure against `manifest.json`. Variance = % of compared entities that mismatch.
 - **Code ↔ Docs:** every docs deploy embeds the content hashes of the artifacts it was built from; the check compares those against the hashes of the current published packages, plus re-runs coverage against the live manifest.
 - **Figma ↔ Docs:** derived — compares the library version last synced against the artifact version the docs were built from. It exists as its own reported pair because it is the pair designers actually experience ("does the doc describe the library I'm using?").
 
