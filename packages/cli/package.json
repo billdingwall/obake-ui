@@ -1,0 +1,18 @@
+{
+  "name": "@obake-ui/cli",
+  "version": "0.0.0",
+  "description": "Obake UI CLI — compiles SCSS, generates AI-readable tokens, validates SUIT CSS, and connects to Figma.",
+  "license": "ISC",
+  "type": "module",
+  "bin": {
+    "obake": "./bin/obake.mjs"
+  },
+  "scripts": {
+    "start": "node bin/obake.mjs"
+  },
+  "dependencies": {
+    "@obake-ui/variables": "^0.0.0",
+    "@obake-ui/components": "^0.0.0"
+  },
+  "publishConfig": { "access": "public" }
+}

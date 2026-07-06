@@ -1,7 +1,7 @@
 {
   "name": "obake-ui",
   "version": "0.0.0",
-  "description": "Obake UI — a Material 3 aligned design system, published as @obake-ui/* packages.",
+  "description": "Obake UI — an AI-integrated, framework-agnostic design system with bi-directional Figma synchronization.",
   "private": true,
   "workspaces": [
     "packages/*",
@@ -14,6 +14,7 @@
     "docs:dev": "npm run dev -w @obake-ui/docs",
     "docs:build": "npm run build -w @obake-ui/docs",
     "docs:preview": "npm run preview -w @obake-ui/docs",
+    "obake": "node packages/cli/bin/obake.mjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const manifestPath = path.resolve(__dirname, '../../../packages/components/manifest.json');
+const manifestPath = path.resolve(__dirname, '../../packages/components/manifest.json');
 const manifestRaw = fs.readFileSync(manifestPath, 'utf8');
 const manifest = JSON.parse(manifestRaw);
 

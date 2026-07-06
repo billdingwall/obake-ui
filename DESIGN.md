@@ -1,56 +1,58 @@
 # Obake UI — Design Guidelines
 
-## CSS Naming Convention: SUIT CSS
+## CSS Naming Convention: SUIT CSS (Unprefixed)
 
-All component CSS uses **SUIT CSS** naming. This is the project standard.
+All component CSS uses **unprefixed PascalCase SUIT CSS**. A namespace prefix strategy is deferred to v2.
 
 ### Syntax
 
 | Element | Pattern | Example |
 |---|---|---|
-| Component | `PascalCase` | `.ObakeButton` |
-| Descendant | `ComponentName-descendantName` | `.ObakeButton-icon` |
-| Modifier | `ComponentName--modifierName` | `.ObakeButton--outlined` |
+| Component | `ComponentName` | `.Button` |
+| Descendant | `ComponentName-descendantName` | `.Button-icon` |
+| Modifier | `ComponentName--modifierName` | `.Button--outlined` |
 | State | `is-stateName` | `.is-active`, `.is-disabled` |
+| Utility | `u-utilityName` | `.u-textCenter`, `.u-flexRow` |
 
 ### Example
 
 ```html
-<button class="ObakeButton ObakeButton--outlined is-active">
-  <span class="ObakeButton-icon"></span>
-  <span class="ObakeButton-label">Submit</span>
+<button class="Button Button--outlined is-active">
+  <span class="Button-icon"></span>
+  <span class="Button-label">Submit</span>
 </button>
 ```
 
-> All components must follow this convention. `_Button.scss` is the canonical reference implementation.
+> `_Button.scss` is the canonical reference implementation.
 
 ---
 
 ## Token Architecture
 
-Tokens follow a three-tier architecture aligned with Material Design 3.
+### CSS Custom Properties (3-Tier)
 
-### Tier 1: Reference Tokens (`--ref-*`)
-Raw, theme-agnostic values. Color palettes, font scales, spacing values.
+Tokens follow a three-tier architecture for runtime theming:
+
+#### Tier 1: Reference Tokens (`--ref-*`)
+Raw, theme-agnostic values.
 ```css
---ref-palette-blue-500: #28B1CC;
+--ref-palette-primary-40: #006879;
 --ref-font-size-400: 27px;
 --ref-spacing-40: 40px;
 ```
 
-### Tier 2: System Tokens (`--sys-*`)
-Semantic roles that map to Reference tokens. **Only tier with light/dark logic.**
+#### Tier 2: System Tokens (`--sys-*`)
+Semantic roles. **Only tier with light/dark logic.**
 ```css
---sys-color-primary: var(--ref-palette-blue-500);
+--sys-color-primary: var(--ref-palette-primary-40);
 --sys-typescale-body-font: var(--ref-typeface-plain);
---sys-spacing-large: var(--ref-spacing-24);
 ```
-Dark mode overrides are applied via `[data-theme="dark"]`.
+Dark mode overrides via `[data-theme="dark"]`.
 
-### Tier 3: Component Tokens (`--comp-*`)
-Scoped to a specific component's block selector. **Always point at `--sys-*`.**
+#### Tier 3: Component Tokens (`--comp-*`)
+Scoped to a component block. **Always point at `--sys-*`.**
 ```css
-.ObakeButton {
+.Button {
   --comp-button-container-color: var(--sys-color-primary);
   --comp-button-label-color: var(--sys-color-on-primary);
   background: var(--comp-button-container-color);
@@ -58,21 +60,40 @@ Scoped to a specific component's block selector. **Always point at `--sys-*`.**
 }
 ```
 
+### AI-Readable Token Dictionary (JSON)
+
+The token pipeline also outputs `tokens.json` with metadata for LLM and Figma Plugin consumption:
+
+```json
+{
+  "obake-color-background-button-primary-hover": {
+    "value": "#0056b3",
+    "type": "color",
+    "description": "Background color for the primary action button during hover.",
+    "ai_context": {
+      "element": "Button",
+      "variant": "Primary",
+      "interaction": "Hover",
+      "contrast_requirement": "WCAG AA against #FFFFFF"
+    }
+  }
+}
+```
+
 ### Compile-time bridge (deprecated)
-Sass variables (`$cu-primary`, `$su-medium`) resolve at build time via `_sys-config.scss`. These are **not runtime-themeable** and must not be used in new code. Use `var(--sys-*)` instead.
+Sass variables (`$cu-primary`, `$su-medium`) via `_sys-config.scss`. **Not runtime-themeable.** Use `var(--sys-*)` instead.
 
 ---
 
 ## Color States
 
-New components use `color-mix()` for hover/pressed states:
 ```css
-.ObakeButton--outlined:hover {
+.Button--outlined:hover {
   background: color-mix(in srgb, var(--sys-color-primary) 8%, transparent);
 }
 ```
 
-Do **not** use `scaleColor()` in new component code — it is compile-time only.
+Do **not** use `scaleColor()` — compile-time only.
 
 ---
 
@@ -89,18 +110,28 @@ Scale: perfect fourth ratio (1.333) from a 16px base.
 
 ## Spacing
 
-8px grid system. All spacing derives from `scaleGrid()`:
+8px grid system:
 
 | Token | Value |
 |---|---|
-| `$su-xsmall` / `--ref-spacing-4` | 4px |
-| `$su-small` / `--ref-spacing-8` | 8px |
-| `$su-medium` / `--ref-spacing-16` | 16px |
-| `$su-large` / `--ref-spacing-24` | 24px |
-| `$su-xlarge` / `--ref-spacing-32` | 32px |
+| `--ref-spacing-4` | 4px |
+| `--ref-spacing-8` | 8px |
+| `--ref-spacing-16` | 16px |
+| `--ref-spacing-24` | 24px |
+| `--ref-spacing-32` | 32px |
+
+---
+
+## Web Component Patterns
+
+```html
+<obake-button variant="outlined" disabled>Click me</obake-button>
+```
+
+Web Components use Light DOM, apply SUIT CSS classes. No Shadow DOM.
 
 ---
 
 ## Material Design 3 Alignment
 
-Obake UI uses `@material/web` as a **visual and behavioral spec reference**, not as a code dependency. M3 updates are evaluated and ported manually, ensuring full control over the SUIT CSS structure and token customization.
+`@material/web` is a **spec reference only**, not a code dependency.
