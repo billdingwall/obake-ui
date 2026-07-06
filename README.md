@@ -1,24 +1,40 @@
 # Obake UI
 
-A Material Design 3 aligned CSS/SCSS design system, published as three
-independent npm packages from an npm-workspaces monorepo:
+Obake UI is an AI-integrated, framework-agnostic design system with bi-directional Figma synchronization. It eliminates design-code drift by treating structured HTML/CSS as the single source of truth that actively generates and updates Figma components.
 
-- **[`@obake-ui/variables`](packages/variables)** — design tokens, themes
-  (light/dark), `@font-face`, and the Sass functions/variables API. No deps.
-- **[`@obake-ui/utilities`](packages/utilities)** — utility classes, the grid,
-  CSS reset, and base element typography. Depends on `variables`.
-- **[`@obake-ui/components`](packages/components)** — component CSS (unprefixed
-  BEM) + component mixins, plus the component manifest. Depends on `variables`.
+## Packages
 
-## Quick start
+| Package | Description |
+|---|---|
+| [`@obake-ui/variables`](packages/variables) | Design tokens (CSS custom properties + AI-readable JSON), themes, fonts, Sass API |
+| [`@obake-ui/utilities`](packages/utilities) | Utility classes (`u-*`), CSS reset, base typography |
+| [`@obake-ui/components`](packages/components) | Component CSS (SUIT CSS) + Web Component wrappers |
+| [`@obake-ui/cli`](packages/cli) | CLI toolchain: build, lint, manifest |
+| [`@obake-ui/ai-skills`](packages/ai-skills) | Pre-packaged LLM prompts for component generation |
+
+## Tech Stack
+- **Styling:** SCSS compiled via Dart Sass
+- **CSS Methodology:** SUIT CSS (unprefixed PascalCase)
+- **Web Components:** Vanilla Custom Elements (Light DOM)
+- **Monorepo:** npm workspaces
+- **Documentation:** VitePress (`site/`)
+- **Token Generation:** HCT color scripts + AI-readable JSON output
+- **CLI:** `obake` command-line toolchain
+
+## Quick Start
 
 ```sh
-npm install            # link workspaces
-npm run build          # build all three packages (variables → utilities → components)
-npm run docs:dev       # run the VitePress showcase locally
+git clone <repository-url>
+cd obake-ui
+npm install           # link workspaces
+npm run build         # build variables → utilities → components
+obake build           # or use the CLI
+npm run docs:dev      # launch VitePress locally
 ```
 
-In an app, load the compiled CSS in dependency order:
+### Using in an app
+
+Load the compiled CSS in dependency order:
 
 ```css
 @import "@obake-ui/variables/styles";
@@ -26,11 +42,21 @@ In an app, load the compiled CSS in dependency order:
 @import "@obake-ui/components/styles";
 ```
 
+Toggle dark mode: `<html data-theme="dark">`.
+
+### Using Web Components
+
+```html
+<script type="module" src="@obake-ui/components/src/index.js"></script>
+<obake-button variant="outlined">Click me</obake-button>
+```
+
 ## Documentation
 
-- **[SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md)** — full system overview:
-  package scopes, dependency flow, token tiers, and the build system.
-- **[design/TOKENS.md](design/TOKENS.md)** — token mapping (raw → ref → sys → comp).
-- **[CLAUDE.md](CLAUDE.md)** — contributor / agent guidance.
-- **`apps/docs`** — the browser showcase (component catalog driven by
-  `packages/components/manifest.json`).
+| File | Scope |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | AI agent coding instructions |
+| [DESIGN.md](DESIGN.md) | Visual design guidelines, SUIT CSS, token architecture |
+| [requirements/product-requirements.md](requirements/product-requirements.md) | Product vision, personas, scope, success metrics |
+| [requirements/technical-design.md](requirements/technical-design.md) | Architecture, build system, token pipeline, component status |
+| [requirements/roadmap.md](requirements/roadmap.md) | Phased milestones and progress tracking |

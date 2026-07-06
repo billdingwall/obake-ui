@@ -7,15 +7,15 @@
 // * TIER 3 component tokens (--comp-button-*) are co-located here
 // * and point ONLY to TIER 2 system tokens.
 //
-// * Block:     .ObakeButton
-// * Elements:  .ObakeButton-icon, .ObakeButton-label
-// * Modifiers: .ObakeButton--filled (default), --tonal, --outlined, --text
-// *            .ObakeButton--small, --large
+// * Block:     .Button
+// * Elements:  .Button-icon, .Button-label
+// * Modifiers: .Button--filled (default), --tonal, --outlined, --text
+// *            .Button--small, --large
 // * States:    :hover / :focus-visible (native), .is-disabled (JS)
 
 //------------------------------------------------------------//
 
-.ObakeButton {
+.Button {
   // -- Component tokens (Tier 3 -> Tier 2) --
   --comp-button-container-color:        var(--sys-color-primary);
   --comp-button-container-color-hover:  var(--sys-color-primary-hover);
@@ -69,7 +69,7 @@
 
 // * Element: leading/trailing icon
 
-.ObakeButton-icon {
+.Button-icon {
   width: 1em;
   height: 1em;
   fill: currentColor;
@@ -78,7 +78,7 @@
 
 // * Modifier: Tonal (secondary container)
 
-.ObakeButton--tonal {
+.Button--tonal {
   --comp-button-container-color:       var(--sys-color-primary-container);
   --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-primary-container), black 8%);
   --comp-button-label-color:           var(--sys-color-on-primary-container);
@@ -86,7 +86,7 @@
 
 // * Modifier: Outlined
 
-.ObakeButton--outlined {
+.Button--outlined {
   --comp-button-container-color:       transparent;
   --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-primary) 8%, transparent);
   --comp-button-label-color:           var(--sys-color-primary);
@@ -95,7 +95,7 @@
 
 // * Modifier: Text
 
-.ObakeButton--text {
+.Button--text {
   --comp-button-container-color:       transparent;
   --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-primary) 8%, transparent);
   --comp-button-label-color:           var(--sys-color-primary);
@@ -104,7 +104,7 @@
 
 // * Modifier: Destructive
 
-.ObakeButton--error {
+.Button--error {
   --comp-button-container-color:       var(--sys-color-error);
   --comp-button-container-color-hover: color-mix(in srgb, var(--sys-color-error), black 12%);
   --comp-button-label-color:           var(--sys-color-on-error);
@@ -112,13 +112,13 @@
 
 // * Sizes
 
-.ObakeButton--small {
+.Button--small {
   --comp-button-height:         var(--ref-spacing-32);
   --comp-button-padding-inline: var(--sys-spacing-medium);
   --comp-button-font-size:      var(--sys-typescale-caption-size);
 }
 
-.ObakeButton--large {
+.Button--large {
   --comp-button-height:         var(--ref-spacing-64);
   --comp-button-padding-inline: var(--sys-spacing-xlarge);
   --comp-button-font-size:      var(--ref-font-size-400);

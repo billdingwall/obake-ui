@@ -1,88 +1,98 @@
-# CLAUDE.md
+# CLAUDE.md — AI Agent Instructions
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides strict guidance for AI agents working in the Obake UI repository.
 
-## Project overview
+## Project Context
+Obake UI is an **AI-integrated, framework-agnostic design system** with bi-directional Figma synchronization. It is distributed as npm packages from a monorepo:
 
-Obake UI is a **Material Design 3 aligned** design system, published as three
-independent npm packages from an npm-workspaces monorepo:
+| Package | Purpose |
+|---|---|
+| `@obake-ui/variables` | Design tokens (3-tier CSS custom properties + AI-readable JSON), themes, fonts, Sass API |
+| `@obake-ui/utilities` | Utility classes (`u-*` prefix), CSS reset, base typography |
+| `@obake-ui/components` | Component CSS (SUIT CSS) + Web Component wrappers |
+| `@obake-ui/cli` | CLI toolchain: build, lint, manifest, Figma sync |
+| `@obake-ui/ai-skills` | Pre-packaged LLM context prompts for component generation |
 
-| Package | Contents | Depends on |
-|---|---|---|
-| `@obake-ui/variables` | Sass + CSS variables, themes (light/dark), `@font-face`, Sass functions | — (none) |
-| `@obake-ui/utilities` | utility classes (color/space/size/grid/etc.), CSS reset, base element typography | `@obake-ui/variables` |
-| `@obake-ui/components` | all component CSS + component mixins | `@obake-ui/variables` |
+Web Components are a current deliverable. The Figma Plugin is Phase 3 (months 5-6).
 
-Brand source of truth: `design/_notes/Brand-*.svg`. Token map: `design/TOKENS.md`.
+## Build Commands
 
-## Build
-
-Workspaces + Dart Sass (dev dependency). From the repo root:
-
+```sh
+npm install                              # link workspaces
+npm run build                            # build all (variables → utilities → components)
+npm run build -w @obake-ui/<pkg>         # build one package
+npm run manifest -w @obake-ui/components # regenerate component manifest
+npm run generate:tokens -w @obake-ui/variables  # generate SCSS + tokens.json
+npm run docs:dev                         # run VitePress locally
+obake build                              # CLI: build + generate tokens
+obake lint                               # CLI: validate SUIT CSS
+obake manifest                           # CLI: regenerate manifest
 ```
-npm install          # links @obake-ui/* into node_modules
-npm run build        # builds variables -> utilities -> components (order matters)
-npm run build -w @obake-ui/<pkg>   # build one package
+
+Build order matters: variables must build before utilities and components.
+
+## Coding Conventions
+
+### SCSS Rules
+- **Always** `@use`, never `@import`.
+- Partials start with `@use "pkg:@obake-ui/variables" as *;`.
+- Compile with Dart Sass using `--pkg-importer=node`.
+
+### Component CSS — SUIT CSS (unprefixed)
+All components use **unprefixed PascalCase** SUIT CSS. A namespace prefix strategy is deferred to v2.
+
+```scss
+@use "pkg:@obake-ui/variables" as *;
+
+.ComponentName {
+  --comp-componentname-property: var(--sys-*);
+  background: var(--comp-componentname-property);
+}
+
+.ComponentName-descendant { }
+.ComponentName--modifier { }
 ```
 
-Cross-package Sass resolves via the **`pkg:` importer** (`@use "pkg:@obake-ui/variables"`),
-enabled by `--pkg-importer=node` in each package's build script (reads the
-`exports`/`sass` condition). Each package emits `dist/<name>.css` and ships both
-`scss/` source and `dist/` CSS.
+**Naming rules:**
+- Block: `.ComponentName` (PascalCase, no prefix)
+- Descendant: `.ComponentName-descendantName`
+- Modifier: `.ComponentName--modifierName`
+- State: `.is-stateName` (e.g., `.is-active`, `.is-disabled`)
+- Utility: `.u-utilityName` (e.g., `.u-textCenter`)
 
-## Token architecture (3 tiers, `--` prefix, in `@obake-ui/variables`)
+### Token Usage
+- Use `var(--sys-*)` and `var(--comp-*)` custom properties. These are runtime-themeable.
+- **Do not** use the compile-time bridge (`$cu-*`, `$su-*`, `$tu-*`). Convert any remaining usages to `var(--sys-*)`.
+- Color states: Use `color-mix(in srgb, var(--sys-...), black N%)` instead of `scaleColor()`.
 
-1. **Reference** `--ref-*` — theme-agnostic raw palette/scales. SCSS `$ref-*`
-   mirrors live in `scss/_ref.scss` (Sass API); the `:root` custom-property
-   emission lives in `scss/_css-tokens.scss`.
-2. **System** `--sys-*` — semantic M3 roles; the **only** tier with light/dark
-   (`:root` + `[data-theme="dark"]`), in `scss/_css-tokens.scss`.
-3. **Component** `--comp-*` — co-located on each component's block selector,
-   pointing only at `--sys-*`. `_Button.scss` is the canonical example.
+### Token Tiers (CSS)
+1. `--ref-*` — raw palette/scales (theme-agnostic)
+2. `--sys-*` — semantic roles (light/dark aware) — **always point at `--ref-*`**
+3. `--comp-*` — component-scoped — **always point at `--sys-*`**
 
-`@obake-ui/variables` has **two entrypoints**:
-- `scss/_index.scss` — Sass API (`@forward` functions + `$ref`/`$cu`/`$su`/`$tu`
-  bridge). Emits **no CSS**. This is what utilities/components `@use`.
-- `scss/styles.scss` → `dist/variables.css` — the runtime CSS (`@font-face`,
-  `:root` tokens, dark theme). Loaded once in an app, before utilities/components.
+### AI-Readable Token Dictionary (JSON)
+The `generate-tokens.mjs` script produces `tokens.json` alongside the SCSS output. Every token includes `value`, `type`, `description`, and `ai_context` metadata for LLM consumption.
 
-## CSS naming (M3 BEM, unprefixed)
+### Web Components
+- Vanilla Custom Elements (no Lit dependency)
+- Light DOM rendering (no Shadow DOM)
+- Tag name: `obake-componentname` (lowercase kebab-case)
+- Class: `export class ComponentName extends HTMLElement`
+- Must apply the same SUIT CSS classes as the static HTML pattern
 
-Class names are unprefixed; `--` is the token namespace, not a selector prefix.
-- Block `.[component]`, Element `.[component]__[element]`, Modifier
-  `.[component]--[modifier]`, all kebab-case.
-- States: native `:hover`/`:focus-visible`; `.is-[state]` for JS-driven.
-- Utilities are `.u-*`.
+## Components Requiring Refactor
+Some components (Checkbox, Dialog, Progress, Switch, Tabs, Tooltip, Avatar) have not yet been refactored to the SUIT CSS + `--comp-*` standard.
 
-## Sass conventions (important — `@use`/`@forward`, not `@import`)
+When working on these components, **refactor them** to the canonical pattern. Use `_Button.scss` as the reference implementation.
 
-- **Every partial `@use`s its own dependencies.** Partials that need tokens/
-  functions start with `@use "pkg:@obake-ui/variables" as *;`. Component partials
-  that use shared mixins also `@use "mixins" as *;` (relative).
-- **CSS bundles use `@use`, Sass APIs use `@forward`.** An index that emits a CSS
-  bundle (`utilities/scss/index.scss`, `components/scss/index.scss`) `@use`s each
-  partial (emits CSS, namespaces members → no member collisions). `@forward` is
-  reserved for re-exporting a Sass API (variables `_index.scss`; the components
-  mixin API). Do **not** `@forward` component partials — their internal `$vars`
-  collide (e.g. `$form-input-height`).
-- Configure responsive variants once: utilities index does
-  `@use "pkg:@obake-ui/variables" with ($responsive: true);` as its first line.
-- Component color states use `color-mix(in srgb, var(--sys-...), black N%)`
-  instead of compile-time `scaleColor()`.
+## File Naming
+- Component SCSS partials: `_ComponentName.scss` (PascalCase)
+- Web Component JS: `obake-componentname.js` (kebab-case)
+- They are `@use`d from `packages/components/scss/index.scss`
 
-## Adding a component
-
-1. Add `packages/components/scss/_Name.scss`; first line
-   `@use "pkg:@obake-ui/variables" as *;` (+ `@use "mixins" as *;` if needed).
-2. Define `--comp-name-*` tokens on the `.name` block (pointing at `--sys-*`),
-   then reference them.
-3. Add `@use "Name";` to `packages/components/scss/index.scss`.
-
-## Status note
-
-Token system, dark mode, and unprefixed BEM are library-wide. Fully runtime-
-themeable (custom-property-driven) components: the portfolio-origin set, Divider,
-Button, and the color utilities. The remaining teamsnap-origin components resolve
-colors through the compile-time `$cu-*` bridge in `@obake-ui/variables`; convert
-each to `--comp-*`/`--sys-*` using the `_Button.scss` pattern to make them theme
-at runtime.
+## What NOT to Do
+- Do not add `@import` statements anywhere.
+- Do not create utility classes inside component SCSS files.
+- Do not add runtime CSS dependencies. The styling layer is CSS-only.
+- Do not reference `@material/web` as a code dependency. It is a spec reference only.
+- Do not add an `Obake` prefix to class names. Unprefixed PascalCase is the v1 convention.

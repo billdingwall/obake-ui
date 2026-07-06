@@ -41,7 +41,7 @@ export class ObakeButton extends HTMLElement {
   }
 
   _render() {
-    const baseClass = 'ObakeButton';
+    const baseClass = 'Button';
     let classes = [baseClass];
 
     if (this.variant !== 'filled') {
@@ -65,7 +65,7 @@ export class ObakeButton extends HTMLElement {
     if (this.disabled) btn.disabled = true;
 
     const span = document.createElement('span');
-    span.className = 'ObakeButton-label';
+    span.className = 'Button-label';
     span.innerHTML = slotContent;
     
     btn.appendChild(span);

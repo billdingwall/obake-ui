@@ -14,7 +14,7 @@ $Grid-gutter: $su-medium;
 // *    the component.
 // *
 
-.grid {
+.u-grid {
   box-sizing: border-box;
   display: flex; // 1
   flex-flow: row wrap;
@@ -26,14 +26,14 @@ $Grid-gutter: $su-medium;
 
 // * Modifier: center align all grid cells
 
-.grid--align-center {
+.u-grid-AlignCenter {
   justify-content: center;
 }
 
 
 // * Modifier: middle-align grid cells
 
-.grid--align-middle {
+.u-grid-AlignMiddle {
   align-items: center;
 }
 
@@ -47,26 +47,26 @@ $Grid-gutter: $su-medium;
 // *    http://git.io/vllWx
 
 
-.grid--fit > .grid__cell {
+.u-grid-Fit > .u-grid__cell {
   flex: 1 1 0%; // 1
 }
 
 
 // * Modifier: all cells match height of tallest cell in a row
 
-.grid--equal-height > .grid__cell {
+.u-grid-EqualHeight > .u-grid__cell {
   display: flex;
 }
 
 
 // * Modifier: gutters
 
-.grid--with-gutter {
+.u-grid-WithGutter {
   margin: 0 (-0.5 * $Grid-gutter);
   width: calc(100% + #{$Grid-gutter})
 }
 
-.grid--with-gutter > .grid__cell {
+.u-grid-WithGutter > .u-grid__cell {
   padding: 0 (0.5 * $Grid-gutter);
 }
 
@@ -83,7 +83,7 @@ $Grid-gutter: $su-medium;
 // *    `Grid-cell` container - https://git.io/vw5oF
 
 
-.grid__cell {
+.u-grid__cell {
   box-sizing: inherit;
   flex-basis: 100%; // 1
   min-width: 0; // 2
@@ -96,6 +96,6 @@ $Grid-gutter: $su-medium;
 // * any other units. Can still contain a child `Grid` object.
 
 
-.grid__cell--center {
+.u-grid__cell-Center {
   margin: 0 auto;
 }

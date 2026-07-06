@@ -6,7 +6,7 @@ import { examples } from './examples-data.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const manifestPath = path.resolve(__dirname, '../../../packages/components/manifest.json');
+const manifestPath = path.resolve(__dirname, '../../packages/components/manifest.json');
 const outDir = path.resolve(__dirname, '../components');
 
 const manifestRaw = fs.readFileSync(manifestPath, 'utf8');

@@ -1,0 +1,12 @@
+{
+  "name": "@obake-ui/ai-skills",
+  "version": "0.0.0",
+  "description": "Pre-packaged AI system prompts and context files for LLM-driven component generation with Obake UI.",
+  "license": "ISC",
+  "type": "module",
+  "exports": {
+    "./skills/*": "./skills/*"
+  },
+  "files": ["skills"],
+  "publishConfig": { "access": "public" }
+}
