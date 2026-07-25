@@ -36,4 +36,4 @@ Toggle dark mode with `<html data-theme="dark">`.
 ## Token tiers
 
 `--ref-*` (raw palette/scales) → `--sys-*` (semantic M3 roles, the light/dark
-switch) → consumed by `--comp-*` in components. See `requirements/technical-design.md`.
+switch) → consumed by `--comp-*` in components. See `requirements/03-TDD.md`.
