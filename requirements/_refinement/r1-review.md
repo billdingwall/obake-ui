@@ -3,7 +3,7 @@
 **Status:** Draft — in progress
 **Date:**
 **Reviewer:**
-**Related Docs:** [Product Requirements](../product-requirements.md) · [Technical Design](../technical-design.md) · [Roadmap](../roadmap.md) · [Project Management Tracker](../project-management.md)
+**Related Docs:** [Product Requirements](../01-PRD.md) · [Technical Design](../03-TDD.md) · [Roadmap](../05-ROADMAP.md) · [Project Management Tracker](../04-BACKLOG.md)
 
 ## Scope
 
@@ -21,7 +21,7 @@
 
 ## Open Questions Raised
 
-<!-- Anything that should land in project-management.md's Open Questions & Blockers register instead of being resolved here -->
+<!-- Anything that should land in 04-BACKLOG.md's Open Questions & Blockers register instead of being resolved here -->
 
 ## Outcome
 

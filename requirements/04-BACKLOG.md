@@ -1,9 +1,19 @@
-# Obake UI — Project Management Tracker
+# Obake UI — Project Backlog
+
+*(Also referred to throughout the docs suite as the Project Management Tracker.)*
 
 **Status:** Active (as of 2026-07-02)
-**Related Docs:** [Roadmap](roadmap.md) · [Product Requirements](product-requirements.md) · [Technical Design](technical-design.md)
+**Related Docs:** [Roadmap](05-ROADMAP.md) · [Product Requirements](01-PRD.md) · [Technical Design](03-TDD.md)
 
-Granular epic/task tracker for the phases defined in the [Roadmap](roadmap.md). Every deliverable in PRD §7.1 maps to an epic below. This document is also the **single home of all open questions** across the documentation suite (see [Open Questions & Blockers](#open-questions--blockers)) — the PRD and Technical Design reference this register by ID (OQ-*n*) and carry no open-questions lists of their own.
+Granular epic/task tracker for the phases defined in the [Roadmap](05-ROADMAP.md). Every deliverable in PRD §7.1 maps to an epic below. This document is also the **single home of all open questions** across the documentation suite (see [Open Questions & Blockers](#open-questions--blockers)) — the PRD and Technical Design reference this register by ID (OQ-*n*) and carry no open-questions lists of their own.
+
+## Current Phase: MVP Build
+
+Recorded as `phase: mvp` in `.zero-two-one.json`; verify with `npx 021 status`.
+
+Backlog ordering is **roadmap-driven** through the MVP (epics are sequenced by the phase they belong to, and the critical path in [`05-ROADMAP.md`](05-ROADMAP.md) governs). From the Growth phase onward, **user value** — drawn from feedback collected in refinement rounds — becomes the primary prioritization signal, and items are pulled from the v2 backlog into releases at that point.
+
+**Structure note:** the framework's backlog template expects a flat `MVP Backlog` task table. Obake UI's backlog is instead organized as **epics grouped by roadmap phase** (below), because acceptance criteria here are the contract that Speckit decomposes into task specs — flattening them into one table would sever each task from the Definition of Done it is tested against. The phase sections below *are* the MVP backlog; `Epic N` is the unit of ownership and `mvp-1..3` the release grouping.
 
 ## Delivery Model: AI-Agent-First
 
@@ -55,7 +65,7 @@ Every PRD §12.2 metric is verified by a specific epic's acceptance criteria —
 
 ## Open Questions & Blockers
 
-The exclusive register of open questions for the entire documentation suite, categorized by the [roadmap](roadmap.md) phase they block or affect. "Blocks" = the phase cannot exit without a recorded decision; "Affects" = the decision shapes work in that phase but has a workable default.
+The exclusive register of open questions for the entire documentation suite, categorized by the [roadmap](05-ROADMAP.md) phase they block or affect. "Blocks" = the phase cannot exit without a recorded decision; "Affects" = the decision shapes work in that phase but has a workable default.
 
 ### Phase 2 — Components, AI Skills & Automated Docs
 
@@ -274,7 +284,23 @@ Refactor to the canonical `_Button.scss` pattern. **AC per component:** DoD item
 
 ## Backlog: v2 Candidates (not committed)
 
+*The framework's "v2 / Growth Backlog". Not MVP scope — pulled into releases at the team's discretion once the Growth phase begins, ordered by user value rather than by roadmap position.*
+
 - [ ] Personal docs-site dashboard: per-consumer drift + library usage (PRD §11.5; data source: OQ-8)
 - [ ] `obake` CLI usage scan for consuming repos (flat-file usage reports)
 - [ ] Namespace prefix strategy (trigger: first reported class collision — OQ-5)
 - [ ] Versioned documentation (trigger: first breaking release — OQ-6)
+- [ ] Bi-directional Figma sandbox (Phase 4, Epic 14) — promoted here from the roadmap once v1.0 ships
+
+---
+
+## Refinement Cycles
+
+*One line per round, linking to `requirements/_refinement/r{n}-review.md`.*
+
+- **r1** ([r1-review.md](_refinement/r1-review.md)) — Draft, in progress. Scope not yet recorded.
+
+## Changelog
+
+- **2026-07-25** — Migrated from `project-management.md` to the Zero Two One canonical name `04-BACKLOG.md`. Added Current Phase, Refinement Cycles, and this Changelog; annotated the v2 section as the Growth backlog. Epic content unchanged.
+- **2026-07-02** — Tracker restructured around the AI-agent-first delivery model; Open Questions & Blockers established as the suite-wide register.

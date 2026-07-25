@@ -57,6 +57,10 @@ Toggle dark mode: `<html data-theme="dark">`.
 |---|---|
 | [CLAUDE.md](CLAUDE.md) | AI agent coding instructions |
 | [DESIGN.md](DESIGN.md) | Visual design guidelines, SUIT CSS, token architecture |
-| [requirements/product-requirements.md](requirements/product-requirements.md) | Product vision, personas, scope, success metrics |
-| [requirements/technical-design.md](requirements/technical-design.md) | Architecture, build system, token pipeline, component status |
-| [requirements/roadmap.md](requirements/roadmap.md) | Phased milestones and progress tracking |
+| [requirements/01-PRD.md](requirements/01-PRD.md) | Product vision, personas, scope, success metrics |
+| [requirements/02-EDD.md](requirements/02-EDD.md) | Experience design: journeys, interaction architecture, a11y standards |
+| [requirements/03-TDD.md](requirements/03-TDD.md) | Architecture, build system, token pipeline, component status |
+| [requirements/04-BACKLOG.md](requirements/04-BACKLOG.md) | Epics, acceptance criteria, open questions register |
+| [requirements/05-ROADMAP.md](requirements/05-ROADMAP.md) | Phased milestones and progress tracking |
+
+This project is managed with [Zero Two One](https://github.com/billdingwall/zero-two-one) — lifecycle phase and tooling are recorded in `.zero-two-one.json`. Run `npx 021 status` for current state.

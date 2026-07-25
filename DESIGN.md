@@ -1,4 +1,45 @@
+---
+colors:
+  primary: "#28B1CC"
+  secondary: "#9629CC"
+  tertiary: "#29CC29"
+  neutral: "#BCC9CC"
+  surface: "#FFFFFF"
+  onSurface: "#090A0A"
+typography:
+  fontFamily: "Helvetica, Arial, sans-serif"
+  displayFamily: "'Antonio', Helvetica, sans-serif"
+  h1: "84px"
+  body: "20px"
+spacing:
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+radii:
+  sm: "2px"
+  md: "4px"
+---
+
 # Obake UI — Design Guidelines
+
+> **Source of truth.** The frontmatter above is a flattened summary for tooling and LLM context only. The authoritative token definitions live in [`packages/variables/scss/_css-tokens.scss`](packages/variables/scss/_css-tokens.scss), which generates both the published `--ref-*`/`--sys-*` custom properties and the AI-readable `tokens.json`. Change tokens there — never here — then re-run `npm run generate:tokens -w @obake-ui/variables`.
+
+<!-- 021-design:mapping start -->
+## Design System Mapping
+
+*Bring-your-own (`tools.design: obake-ui`) — and self-referential: Obake UI **is** the design system, so each project role points at the `--sys-*` token this repo itself publishes.*
+
+| Project role | System token | Notes |
+|---|---|---|
+| primary color | `--sys-color-primary` | `#28B1CC` via `--ref-color-blue` |
+| surface color | `--sys-color-surface` | light/dark aware; overridden under `[data-theme="dark"]` |
+| body typography | `--sys-typescale-body-font` / `--sys-typescale-body-size` | Helvetica @ 20px |
+| display typography | `--sys-typescale-display-font` / `--sys-typescale-display-size` | Antonio @ 84px |
+| spacing (md) | `--sys-spacing-medium` | 16px on the 8px grid |
+| radius (md) | `--sys-shape-medium` | 4px |
+
+**Token artifacts:** generated into `packages/variables/dist/` (CSS custom properties + `tokens.json`) by the variables build — not `requirements/_design/tokens/`, since the token pipeline is this project's own deliverable rather than an imported third-party export. The scaffolded `requirements/_design/tokens/` directory is therefore unused here.
+<!-- 021-design:mapping end -->
 
 ## CSS Naming Convention: SUIT CSS (Unprefixed)
 

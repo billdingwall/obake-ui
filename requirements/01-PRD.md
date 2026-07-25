@@ -3,9 +3,9 @@
 **Document Status:** Draft v0.5 (refined 2026-07-02 — aligned with Technical Design v2.1, Roadmap, and Project Management Tracker)
 **Target Release:** v1.0
 **Product/Technical Lead:** Design Systems Architecture
-**Related Docs:** [Technical Design](technical-design.md) · [Roadmap](roadmap.md) · [Project Management Tracker](project-management.md)
+**Related Docs:** [Technical Design](03-TDD.md) · [Roadmap](05-ROADMAP.md) · [Project Management Tracker](04-BACKLOG.md)
 
-> **Document hierarchy.** This PRD is the North Star: it defines *what* ships, *why*, and *how success is measured* — and every requirement in it is written to be testable. The [Technical Design](technical-design.md) defines *how* (architecture, pipelines, schemas); the [Roadmap](roadmap.md) defines *when* (four phases, §16); the [Project Management Tracker](project-management.md) defines *who and in what order* (epics whose acceptance criteria are drawn directly from this document's Definition of Done (§7.3), accessibility baseline (§7.5), and success metrics (§12)). **Open questions are tracked exclusively in the tracker's [Open Questions & Blockers register](project-management.md#open-questions--blockers)**, mapped to the roadmap phases they block — neither this document nor the Technical Design carries its own open-questions list.
+> **Document hierarchy.** This PRD is the North Star: it defines *what* ships, *why*, and *how success is measured* — and every requirement in it is written to be testable. The [Technical Design](03-TDD.md) defines *how* (architecture, pipelines, schemas); the [Roadmap](05-ROADMAP.md) defines *when* (four phases, §16); the [Project Management Tracker](04-BACKLOG.md) defines *who and in what order* (epics whose acceptance criteria are drawn directly from this document's Definition of Done (§7.3), accessibility baseline (§7.5), and success metrics (§12)). **Open questions are tracked exclusively in the tracker's [Open Questions & Blockers register](04-BACKLOG.md#open-questions--blockers)**, mapped to the roadmap phases they block — neither this document nor the Technical Design carries its own open-questions list.
 
 ## 1. Executive Summary
 
@@ -75,7 +75,7 @@ In short: **Obake UI turns the design system from a document people try to follo
 
 ### Goals (v1.0)
 
-Each goal maps directly to epics in the [Project Management Tracker](project-management.md); the tracker's acceptance criteria are the test of these goals, not a restatement of them.
+Each goal maps directly to epics in the [Project Management Tracker](04-BACKLOG.md); the tracker's acceptance criteria are the test of these goals, not a restatement of them.
 
 1. **Machine-readable token foundation with one-file theming** — ship the three-tier token system with light/dark theming, the AI-readable `tokens.json` (with `ai_context`, `points_at`, and metadata enforcement) emitted atomically with the CSS by a single generator run, and the centralized SCSS theme config (`_theme.config.scss`) as the supported compile-time override layer for custom themes. *(Epic 1)*
 2. **Mechanical compliance** — ship `obake lint` with its full rule set (SUIT naming, token-tier pointing, deprecated-bridge ban, metadata, manifest freshness, Web Component class parity, theme-config key validation) wired into CI as a merge-blocking gate, and refactor 100% of v1 components to the canonical unprefixed SUIT CSS + `--comp-*` pattern. *(Epics 2–3)*
@@ -96,7 +96,7 @@ Each goal maps directly to epics in the [Project Management Tracker](project-man
 
 ## 5. Target Audience & Use Cases
 
-The system serves three human personas — each owning one delivery domain in the [Project Management Tracker](project-management.md) — and one machine persona, treated as a first-class user rather than an afterthought. Under the AI-agent-first delivery model, the human personas are *accountable leads* who scope, review, and merge; the implementing "developers" are the AI agents themselves:
+The system serves three human personas — each owning one delivery domain in the [Project Management Tracker](04-BACKLOG.md) — and one machine persona, treated as a first-class user rather than an afterthought. Under the AI-agent-first delivery model, the human personas are *accountable leads* who scope, review, and merge; the implementing "developers" are the AI agents themselves:
 
 | Persona | Tracker Domain | Need | Primary Interface |
 |---|---|---|---|
@@ -131,7 +131,7 @@ Design system maintainers span all three domains: adding or evolving a component
 
 ### 7.1 Packages & Products
 
-v1.0 ships as npm packages from a monorepo (see [Technical Design §2](technical-design.md) for architecture detail). Every deliverable maps to one or more epics in the [Project Management Tracker](project-management.md):
+v1.0 ships as npm packages from a monorepo (see [Technical Design §2](03-TDD.md) for architecture detail). Every deliverable maps to one or more epics in the [Project Management Tracker](04-BACKLOG.md):
 
 | Package | Deliverable | Priority | Epic(s) |
 |---|---|---|---|
@@ -148,7 +148,7 @@ v1.0 ships as npm packages from a monorepo (see [Technical Design §2](technical
 
 ### 7.2 v1 Component Set
 
-The v1 set follows the Material 3 component vocabulary (as a design reference only — never a code dependency), plus two custom extensions. Per-component build status is tracked in the [roadmap](roadmap.md) and [Technical Design §10](technical-design.md).
+The v1 set follows the Material 3 component vocabulary (as a design reference only — never a code dependency), plus two custom extensions. Per-component build status is tracked in the [roadmap](05-ROADMAP.md) and [Technical Design §10](03-TDD.md).
 
 | Category | Components |
 |---|---|
@@ -165,7 +165,7 @@ Anything outside this set (data tables, date pickers, navigation drawers, toasts
 
 ### 7.3 Component Definition of Done — Non-Negotiable
 
-A component is *shipped* only when every criterion below is met. **This Definition of Done is a non-negotiable product requirement**: it is the acceptance-criteria vocabulary of the [Project Management Tracker](project-management.md) (referenced there as "DoD items 1–7"), and each item is enforced by a named gate, not a checklist. The numbering below is canonical and must not be reordered.
+A component is *shipped* only when every criterion below is met. **This Definition of Done is a non-negotiable product requirement**: it is the acceptance-criteria vocabulary of the [Project Management Tracker](04-BACKLOG.md) (referenced there as "DoD items 1–7"), and each item is enforced by a named gate, not a checklist. The numbering below is canonical and must not be reordered.
 
 | # | Criterion | Enforced by |
 |---|---|---|
@@ -182,7 +182,7 @@ Phasing: items 1–2 and 5 land per component in Phase 1 (refactor), items 3–4
 ### 7.4 Contribution & Change Model
 
 - **New components:** proposal (use case + M3/pattern reference) → build to the Definition of Done → ships in the next minor release. The gates are the review; a PR that passes all of §7.3 is presumed mergeable.
-- **Token changes:** additive changes (new tokens) are minor releases. Renames and removals are major releases and must ship with deprecation aliases for one major cycle (propagation mechanism tracked as OQ-3 in the [tracker register](project-management.md#open-questions--blockers)). This change model is encoded in release tooling (Epic 9), not left to reviewer memory.
+- **Token changes:** additive changes (new tokens) are minor releases. Renames and removals are major releases and must ship with deprecation aliases for one major cycle (propagation mechanism tracked as OQ-3 in the [tracker register](04-BACKLOG.md#open-questions--blockers)). This change model is encoded in release tooling (Epic 9), not left to reviewer memory.
 - **Theme config changes:** adding config keys is minor; renaming or removing keys is breaking (the config file is consumer-facing API surface, like class and token names).
 - **Breaking changes:** anything that alters a published class name, token name, theme config key, or Web Component attribute is a major release — the naming *is* the API.
 
@@ -190,11 +190,11 @@ Phasing: items 1–2 and 5 land per component in Phase 1 (refactor), items 3–4
 
 Every shipped component meets **WCAG 2.1 AA** as a floor: full keyboard operability, visible focus indication (the Focus Ring primitive), ARIA roles/states per the applicable [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) pattern, and AA contrast. Contrast is checkable *mechanically* because every color token carries a `contrast_requirement` in its `ai_context` — the CI check reads it from `tokens.json` rather than relying on human review.
 
-**This baseline is a non-negotiable product requirement.** It is DoD item 4, it drives the acceptance criteria of Epic 6 in the [Project Management Tracker](project-management.md), and a component failing keyboard traversal or AA contrast fails CI. Accessibility is part of the Definition of Done (§7.3), not a post-launch audit. Audit depth beyond the baseline (automated-only vs added manual screen-reader passes) is tracked as OQ-4 in the tracker register and must be resolved before v1.0.
+**This baseline is a non-negotiable product requirement.** It is DoD item 4, it drives the acceptance criteria of Epic 6 in the [Project Management Tracker](04-BACKLOG.md), and a component failing keyboard traversal or AA contrast fails CI. Accessibility is part of the Definition of Done (§7.3), not a post-launch audit. Audit depth beyond the baseline (automated-only vs added manual screen-reader passes) is tracked as OQ-4 in the tracker register and must be resolved before v1.0.
 
 ## 8. System Architecture (Summary)
 
-Authoritative detail lives in the [Technical Design](technical-design.md); this section covers only what shapes the product.
+Authoritative detail lives in the [Technical Design](03-TDD.md); this section covers only what shapes the product.
 
 ### 8.1 Touchpoint Map
 
@@ -258,7 +258,7 @@ The lower three layers ship as packaged CSS; sections and templates are *pattern
 
 ### 8.3 SUIT CSS Naming — Enforced, Not Suggested
 
-To ensure complete predictability for both human developers and AI assistants, Obake UI strictly enforces **SUIT CSS** naming. This prevents style leakage and makes DOM relationships instantly parseable. Every pattern below is backed by a named `obake lint` rule ([Technical Design §5.2](technical-design.md)) that blocks merge on violation:
+To ensure complete predictability for both human developers and AI assistants, Obake UI strictly enforces **SUIT CSS** naming. This prevents style leakage and makes DOM relationships instantly parseable. Every pattern below is backed by a named `obake lint` rule ([Technical Design §5.2](03-TDD.md)) that blocks merge on violation:
 
 | Pattern Type | Syntax | Example | Enforcing rule |
 |---|---|---|---|
@@ -309,7 +309,7 @@ Theming is a contract defined by the token tiers, and the surface a consumer use
 | **`--comp-*` runtime override** | CSS custom property redeclaration | Single component | Runtime |
 
 - **Built-in themes:** Light is the default; dark ships via `[data-theme="dark"]`, which remaps `--sys-*` roles to different `--ref-*` values. No component CSS changes between themes — ever.
-- **Theme config mechanics:** seed overrides regenerate the `--ref-*` palette via HCT color generation (`@material/material-color-utilities`), keeping tonal relationships and contrast intact; role overrides re-emit `--sys-*`/`--comp-*` values after the base declarations. Unknown config keys fail the build (`theme/valid-keys` lint rule). See [Technical Design §3.6](technical-design.md) for the full mechanism.
+- **Theme config mechanics:** seed overrides regenerate the `--ref-*` palette via HCT color generation (`@material/material-color-utilities`), keeping tonal relationships and contrast intact; role overrides re-emit `--sys-*`/`--comp-*` values after the base declarations. Unknown config keys fail the build (`theme/valid-keys` lint rule). See [Technical Design §3.6](03-TDD.md) for the full mechanism.
 - **Not the deprecated bridge:** the theme config is emphatically *not* a return of the retired `$cu-*`/`$su-*`/`$tu-*` compile-time bridge — no component ever references a Sass variable. Components consume only `var(--comp-*)` → `var(--sys-*)`, enforced by `tokens/comp-points-sys`.
 - **The invariant:** because components consume only the custom-property chain, theming remains a pure CSS concern, and the Figma sync represents themes **one-to-one as Figma variable modes** (§10): switching a frame's mode from Light to Dark re-themes every component instance with zero component edits — the exact behavior `[data-theme="dark"]` produces at runtime.
 - **Color states** use `color-mix(in srgb, var(--sys-...), black N%)` — never compile-time `scaleColor()` — so state colors stay runtime-themeable (`tokens/no-scale-color`).
@@ -343,17 +343,17 @@ Obake UI provides a toolchain that automates the heavy lifting of component crea
   - **Design QA** — validate existing markup/styles against the dictionary and the lint rule set; explain violations.
 - **The zero-shot generation loop:** A developer prompts an AI to "create a user profile card"; the AI reads `tokens.json` and `manifest.json` as context, outputs SUIT-compliant HTML/SCSS using only valid tokens, and `obake lint` verifies it — pass on the first try is a benchmark success; failures feed rule-named violations back to the assistant. The loop is closed: the AI **reads** the artifacts, **writes** code the linter verifies, and the merged result **regenerates** the artifacts the next generation reads.
 - **Generation benchmark:** A fixed benchmark prompt suite runs this loop per release, scoring first-pass `obake lint` rate against the ≥ 95% target; below-target results are itemized by failed rule to drive skill iteration (Epic 7).
-- **AI-Agent-First Delivery (Epic 0):** The system's own construction runs through the same loop. Three agent tools are the primary "developers" of record in the [Project Management Tracker](project-management.md):
+- **AI-Agent-First Delivery (Epic 0):** The system's own construction runs through the same loop. Three agent tools are the primary "developers" of record in the [Project Management Tracker](04-BACKLOG.md):
   - **Claude Code** — primary implementation agent; operates on repository instructions in `CLAUDE.md`, executes tracker tasks end-to-end (code, pre-flight `obake lint`/`obake build`, PR).
   - **Google Antigravity** — agent-first IDE used for work requiring browser verification: docs site rendering, Kitchen Sink visual checks across light/dark and theme configs, Figma plugin UI walkthroughs.
   - **GitHub Copilot / Speckit** — spec-driven development: Speckit converts epic acceptance criteria (drawn from this PRD's DoD and metrics) into executable task specs; Copilot provides in-editor assistance and PR review annotations.
-  The human domain leads (Code, Figma, Docs) scope specs and review/merge; the gates (§8.6) are the agents' verification harness. See [Technical Design §6.4](technical-design.md) for the workflow.
+  The human domain leads (Code, Figma, Docs) scope specs and review/merge; the gates (§8.6) are the agents' verification harness. See [Technical Design §6.4](03-TDD.md) for the workflow.
 - **Rapid Prototyping:** Obake UI's structured CSS and Figma mapping give LLMs the tooling to convert requirements, wireframes, or polished designs into coded prototypes built on the Obake libraries — assembling up the composition layers (components → sections → templates). The Kitchen Sink doubles as the visual vocabulary reference for this: everything an agent can compose with is visible on one page.
 - **Automated Documentation:** Documentation is a product of the same automation chain, not a separate authoring effort. When an AI-generated component merges, the manifest picks it up, the docs pipeline emits its page, the Kitchen Sink regenerates, and the Figma docs plugin surfaces it to designers — no human documentation step. AI assistants also participate upstream: they author the `description` and `ai_context` metadata that `tokens/metadata-required` enforces, and they consume the resulting artifacts (`tokens.json`, `manifest.json`, `llms.txt`) as their own context — the machine documents the system it builds (§11).
 
 ## 10. Figma Integration Strategy
 
-Drift elimination relies on the custom **Obake Figma Plugin** (Phase 3) — a *deterministic renderer*: flat files in, Figma library out. It holds no state of its own; re-running it against the same artifacts is idempotent. The plugin runs a four-stage pipeline ([Technical Design §7](technical-design.md)):
+Drift elimination relies on the custom **Obake Figma Plugin** (Phase 3) — a *deterministic renderer*: flat files in, Figma library out. It holds no state of its own; re-running it against the same artifacts is idempotent. The plugin runs a four-stage pipeline ([Technical Design §7](03-TDD.md)):
 
 1. **Parse:** Ingest and validate the artifacts directly from the repository — `manifest.json`, `tokens.json`, and compiled `dist/*.css`.
 2. **Translate:** Map SUIT CSS structures to Figma concepts mechanically:
@@ -378,7 +378,7 @@ Drift elimination relies on the custom **Obake Figma Plugin** (Phase 3) — a *d
 
 When a PR merges to main, CI rebuilds the artifacts, computes the delta against the hash recorded at the last successful sync (skipping entirely if nothing changed), and dispatches only changed entities to the sync worker. Three design decisions protect the budget and the library's integrity:
 
-- **Delta sync, not regeneration** — only changed variables/components are upserted (full regeneration remains a manual recovery command; delta edge cases tracked as OQ-2 in the [tracker register](project-management.md#open-questions--blockers)).
+- **Delta sync, not regeneration** — only changed variables/components are upserted (full regeneration remains a manual recovery command; delta edge cases tracked as OQ-2 in the [tracker register](04-BACKLOG.md#open-questions--blockers)).
 - **Variables before components** — newly bound components never reference missing variables mid-sync.
 - **Atomic publish, verified after** — upserts are staged and published as one library version; a failed sync leaves the library on the previous consistent version and alerts (stale-but-consistent beats partially-synced). The Code ↔ Figma drift check runs immediately post-publish as part of the sync job itself.
 
@@ -407,7 +407,7 @@ The entire documentation system — sources, generated pages, and status data �
 ### 11.2 Generation Pipeline
 
 - **Sources of truth:** `manifest.json` (components), `tokens.json` (tokens with `ai_context`), SCSS sources (utilities), CLI command definitions, AI Skills package contents, and CI drift reports (`drift-report.json`, Phase 3).
-- **Generator:** The docs site (VitePress) builds its pages from these artifacts at build time, extending the existing `site/scripts/generate-pages.mjs` pipeline and emitting Markdown per the flat-file principle. `generate-pages.mjs` runs as a pre-build step: it reads `manifest.json`/`tokens.json`, emits one Markdown file per entry with structured frontmatter, and injects each component's pattern HTML into a live-example container; the VitePress sidebar is derived from the same manifest at config time, so navigation cannot miss a page the coverage gate requires (see [Technical Design §8.2](technical-design.md)). Adding a component or token to the system produces its documentation page with no separate authoring step. Per-component pages compose live interactive example, static HTML pattern, SUIT class API, consumed `--comp-*` tokens (walked via `points_at`), Web Component attributes/events, refactor status, and (Phase 3) drift badge.
+- **Generator:** The docs site (VitePress) builds its pages from these artifacts at build time, extending the existing `site/scripts/generate-pages.mjs` pipeline and emitting Markdown per the flat-file principle. `generate-pages.mjs` runs as a pre-build step: it reads `manifest.json`/`tokens.json`, emits one Markdown file per entry with structured frontmatter, and injects each component's pattern HTML into a live-example container; the VitePress sidebar is derived from the same manifest at config time, so navigation cannot miss a page the coverage gate requires (see [Technical Design §8.2](03-TDD.md)). Adding a component or token to the system produces its documentation page with no separate authoring step. Per-component pages compose live interactive example, static HTML pattern, SUIT class API, consumed `--comp-*` tokens (walked via `points_at`), Web Component attributes/events, refactor status, and (Phase 3) drift badge.
 - **Kitchen Sink prototype:** `obake prototype` generates a single self-contained static page from the identical artifacts — every token (all three tiers, with resolved light/dark values), every `u-*` utility, and every component pattern with its full modifier/state matrix, on one page with a light/dark toggle. A `--theme` flag renders the page against a custom theme config for preview. Because it is generated wholly from `tokens.json` + `manifest.json` + utilities SCSS, a shipped entity *cannot* be missing from it.
 - **CI:** Docs (and the Kitchen Sink) rebuild and deploy on every merge to the main branch — the same trigger as the Figma sync — so code, Figma, and docs update in a single motion.
 - **Coverage enforcement (`docs/coverage`):** The docs build fails if any manifest entry, token, utility class, or CLI command lacks a generated page or required descriptive metadata, or if the Kitchen Sink was not regenerated in the current build — merging an undocumented component is *impossible*, not discouraged. Missing descriptions are caught even earlier, at the artifact level (`tokens/metadata-required` in `obake lint`), keeping quality pressure on the artifacts rather than the docs.
@@ -439,7 +439,7 @@ Documentation serves the same dual-human, single-machine audience as the rest of
 
 A personalized dashboard baked into the docs site, bringing **drift reports** and **library usage** together per consumer: which Obake components and tokens a user's projects actually use, current drift affecting *those specific items*, and adoption trends over time — "your slice of the system," rather than the global view the v1 drift dashboard (§11.3) provides.
 
-Deferred to v2 deliberately: it introduces the system's first stateful concerns (identity, per-project usage data) into an otherwise static, flat-file site. If built, the flat-file principle still applies to the data layer — usage reports would be produced as JSON by the CLI scanning consuming repos in CI, with the dashboard as a personalized *renderer* over those files, not a database-backed service. Prerequisites and the usage-data source are tracked as OQ-8 in the [tracker register](project-management.md#open-questions--blockers).
+Deferred to v2 deliberately: it introduces the system's first stateful concerns (identity, per-project usage data) into an otherwise static, flat-file site. If built, the flat-file principle still applies to the data layer — usage reports would be produced as JSON by the CLI scanning consuming repos in CI, with the dashboard as a personalized *renderer* over those files, not a database-backed service. Prerequisites and the usage-data source are tracked as OQ-8 in the [tracker register](04-BACKLOG.md#open-questions--blockers).
 
 ## 12. Drift Definition & Success Metrics
 
@@ -466,7 +466,7 @@ Drift is measured at two levels: **between touchpoints** (do Figma, Code, and Do
 
 ### 12.2 Success Metrics
 
-These targets are product requirements, not aspirations — each is the acceptance criterion of a tracker epic and a v1.0 release criterion (§15). The [Project Management Tracker](project-management.md) carries an explicit metric → acceptance-criteria map.
+These targets are product requirements, not aspirations — each is the acceptance criterion of a tracker epic and a v1.0 release criterion (§15). The [Project Management Tracker](04-BACKLOG.md) carries an explicit metric → acceptance-criteria map.
 
 | Metric | Target | Definition & Measurement |
 |---|---|---|
@@ -488,7 +488,7 @@ These targets are product requirements, not aspirations — each is the acceptan
 | AI accuracy below target | Core value prop ("zero-shot compliant generation") unproven | Benchmark suite from Phase 2 onward, itemized by failed rule; iterate skills content before publicizing the claim; lint as a hard backstop |
 | Agent-delivered work stalls or degrades in quality | Delivery velocity depends on the agent workflow (Epic 0) | The gates make agent output verifiable regardless of author; Speckit specs keep tasks scoped and acceptance-testable; human leads review every merge; any epic can fall back to human implementation without process change (same gates, same tracker) |
 | Bi-directional sync conflicts (Phase 4) | Designer edits and code edits collide | Explicitly scoped as an experimental sandbox with PR review as the merge gate and no direct-to-main path — code remains the source of truth |
-| Component refactor debt (legacy components still on deprecated `$cu-*`/BEM naming) | Inconsistent library undermines the "predictable for AI" promise | Refactor tracked per-component (Epic 3, [Technical Design §10](technical-design.md)); `obake lint` gates new work; v1.0 release criteria require 100% SUIT compliance |
+| Component refactor debt (legacy components still on deprecated `$cu-*`/BEM naming) | Inconsistent library undermines the "predictable for AI" promise | Refactor tracked per-component (Epic 3, [Technical Design §10](03-TDD.md)); `obake lint` gates new work; v1.0 release criteria require 100% SUIT compliance |
 | Theme config misuse (consumers treating it as a general Sass API) | Re-couples consumers to compile-time variables, undermining the runtime-theming invariant | Config surface is a closed, validated key set (`theme/valid-keys` fails unknown keys); docs present the config as theme generation, not a styling API; components never reference Sass variables |
 | Generated docs are complete but unhelpful (accurate reference, no guidance) | Coverage metric reads 100% while developers still can't onboard | Descriptions enforced at the artifact level (`tokens/metadata-required` fails empty metadata); thin authored layer (§11.3) owns narrative guides; Kitchen Sink provides the holistic view; docs usability reviewed each phase gate |
 
@@ -516,7 +516,7 @@ These targets are product requirements, not aspirations — each is the acceptan
 
 ## 16. Roadmap (Summary)
 
-Delivery runs in **four phases**, executed through the AI-agent-first model (Epic 0): Speckit decomposes epic acceptance criteria into task specs, Claude Code and Antigravity implement, the gate pipeline verifies, and human leads review. Phases, timelines, objectives, and exit criteria are authoritative in the [Roadmap](roadmap.md); granular epics, tasks, owners, and acceptance criteria live in the [Project Management Tracker](project-management.md). Together they are the single source of truth for delivery tracking (as the [Technical Design](technical-design.md) is for architecture). Open questions affecting any phase live exclusively in the tracker's [Open Questions & Blockers register](project-management.md#open-questions--blockers).
+Delivery runs in **four phases**, executed through the AI-agent-first model (Epic 0): Speckit decomposes epic acceptance criteria into task specs, Claude Code and Antigravity implement, the gate pipeline verifies, and human leads review. Phases, timelines, objectives, and exit criteria are authoritative in the [Roadmap](05-ROADMAP.md); granular epics, tasks, owners, and acceptance criteria live in the [Project Management Tracker](04-BACKLOG.md). Together they are the single source of truth for delivery tracking (as the [Technical Design](03-TDD.md) is for architecture). Open questions affecting any phase live exclusively in the tracker's [Open Questions & Blockers register](04-BACKLOG.md#open-questions--blockers).
 
 | Phase | Timeline | Objective | Headline exit criteria |
 |---|---|---|---|
@@ -526,3 +526,10 @@ Delivery runs in **four phases**, executed through the AI-agent-first model (Epi
 | **4 — Bi-Directional Sandbox** (Epic 14) | Months 7+ · exploratory | Explore design-to-code: Figma sandbox edits arriving as reviewable, lint-passing PRs with code remaining the source of truth | End-to-end demo + documented go/no-go recommendation (not a v1.0 commitment) |
 
 **Critical path:** the agent delivery environment (Epic 0) is established first — every subsequent epic executes through it. The AI-readable token dictionary, theme config, and SUIT refactors (Phase 1) gate the AI Skills and generation benchmark (Phase 2); the Figma plugins (Phase 3) consume the `manifest.json`, `tokens.json`, and compiled CSS produced in Phases 1–2. Documentation and the Kitchen Sink generate from these same flat files and ship incrementally alongside each phase — never as a trailing phase of their own.
+
+---
+
+## Changelog
+
+- **2026-07-25** — Migrated from `product-requirements.md` to the Zero Two One canonical name `01-PRD.md`; cross-doc links updated to canonical filenames. Content unchanged. §8 (System Architecture) and §11 (Automated Documentation) were reviewed for relocation to the TDD and deliberately **kept here** — both are already scoped as product-level summaries that defer to the authoritative TDD sections (§8 → TDD §2, §11 → TDD §8.2), and moving them would strip the product framing without adding technical detail.
+- **2026-07-02** — Refined to v0.5: aligned with Technical Design v2.1; open questions consolidated into the tracker register; Definition of Done and accessibility baseline established as testable product requirements.

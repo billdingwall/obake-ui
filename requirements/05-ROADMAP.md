@@ -1,13 +1,27 @@
 # Obake UI — Roadmap
 
 **Status:** Active — Phase 1 in progress (as of 2026-07-02)
-**Related Docs:** [Product Requirements](product-requirements.md) (§16) · [Technical Design](technical-design.md) · [Project Management Tracker](project-management.md)
+**Related Docs:** [Product Requirements](01-PRD.md) (§16) · [Technical Design](03-TDD.md) · [Project Management Tracker](04-BACKLOG.md)
 
-This document is the high-level delivery sequence: phases, objectives, key deliverables, and exit criteria. Granular epics, tasks, owners, and acceptance criteria live in the [Project Management Tracker](project-management.md), as does the **Open Questions & Blockers register** — every open question is mapped there to the phase it blocks or affects.
+This document is the high-level delivery sequence: phases, objectives, key deliverables, and exit criteria. Granular epics, tasks, owners, and acceptance criteria live in the [Project Management Tracker](04-BACKLOG.md), as does the **Open Questions & Blockers register** — every open question is mapped there to the phase it blocks or affects.
 
 **Delivery model:** all phases are executed **AI-agent-first** (PRD §9, TDD §6.4): GitHub Speckit decomposes epic acceptance criteria into task specs, Claude Code implements (Google Antigravity for browser-verified work), the gate pipeline verifies, and the human domain leads review and merge. Establishing this workflow is itself the first milestone (Epic 0).
 
 **Critical path:** the agent delivery environment (Epic 0) comes first — every subsequent epic executes through it. The AI-readable token dictionary (`tokens.json`), the theme config layer, and the SUIT CSS refactors (Phase 1) gate the AI Skills and generation benchmark (Phase 2); the Figma plugins (Phase 3) consume `manifest.json`, `tokens.json`, and compiled CSS produced in Phases 1–2. Documentation and the Kitchen Sink prototype generate from these same flat files and therefore ship incrementally alongside each phase — never as a trailing phase of their own.
+
+---
+
+## MVP Releases
+
+*Summary view. **The release unit for Obake UI is the phase**, so each row links to its phase section below rather than to a separate `requirements/_releases/` file — the phase sections already carry objective, deliverables, and exit criteria, which is exactly what a release file would hold. Detail belongs there; this table is navigation only.*
+
+| Release | Description | Status | Priority | Dependency | Phase |
+|---|---|---|---|---|---|
+| [mvp-1](#phase-1-architecture-tokens--compliance-months-12--in-progress) | Architecture, tokens & compliance — the machine-readable source of truth | 🔄 In Progress | P0 | — | MVP Build |
+| [mvp-2](#phase-2-components-ai-skills--automated-docs-months-34) | Components, AI Skills & automated docs — the consumable system | ◻ Planned | P0 | mvp-1 | MVP Build |
+| [mvp-3](#phase-3-code-to-figma-pipeline--drift-reporting-months-56) | Code-to-Figma pipeline & drift reporting — closing the loop to design | ◻ Planned | P1 | mvp-2 | MVP Build |
+
+v1.0 ships at the end of mvp-3, when every component meets the full Definition of Done (PRD §7.3) including Figma parity. [Phase 4](#phase-4-bi-directional-sandbox-months-7--exploratory) is explicitly **not** an MVP release — it is post-v1.0 exploration and belongs to Growth.
 
 ---
 
@@ -98,7 +112,22 @@ This document is the high-level delivery sequence: phases, objectives, key deliv
 
 ## v2 Candidates (not committed)
 
+*Held here for roadmap context only. The canonical home for uncommitted work is the [v2 / Growth Backlog](04-BACKLOG.md#backlog-v2-candidates-not-committed) — items are pulled from there into a release, never the reverse.*
+
 - Personal dashboard in the docs site: per-consumer drift reports + library usage (PRD §11.5; data source: tracker OQ-8)
 - `obake` CLI usage scan for consuming repos (flat-file usage reports feeding the dashboard)
 - Namespace prefix strategy for SUIT classes (trigger: first reported collision in a consuming app — tracker OQ-5)
 - Versioned documentation (triggered by first breaking release — tracker OQ-6)
+
+---
+
+## Transition Note
+
+When the MVP Build exit gate passes (v1.0 released at the end of mvp-3, QA green), this roadmap changes shape: the MVP Releases table above freezes as history, and a **Releases (Growth)** section takes over, pulling prioritized items from [`04-BACKLOG.md`](04-BACKLOG.md). Phase 4 (bi-directional sandbox) is the first candidate to be pulled. Growth-phase feature ideas live in the backlog — not here — until they are pulled into a release.
+
+Promote the manifest with `npx zero-two-one-init --phase growth` at that point, so `021 qa` switches to the growth suite.
+
+## Changelog
+
+- **2026-07-25** — Migrated from `roadmap.md` to the Zero Two One canonical name `05-ROADMAP.md`. Added the MVP Releases summary table (phase = release unit) and this Transition Note; updated all cross-doc links to canonical filenames. Content otherwise unchanged.
+- **2026-07-02** — Roadmap restructured around the AI-agent-first delivery model; Epic 0 (agent delivery environment) established as the critical path.

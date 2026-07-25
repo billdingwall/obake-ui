@@ -1,9 +1,9 @@
 # Obake UI — Technical Design
 
-**Status:** Draft v2.1 (refined 2026-07-02, aligned with [PRD v0.5](product-requirements.md))
-**Related Docs:** [Product Requirements](product-requirements.md) · [Roadmap](roadmap.md) · [Project Management Tracker](project-management.md)
+**Status:** Draft v2.1 (refined 2026-07-02, aligned with [PRD v0.5](01-PRD.md))
+**Related Docs:** [Product Requirements](01-PRD.md) · [Roadmap](05-ROADMAP.md) · [Project Management Tracker](04-BACKLOG.md)
 
-> Open questions affecting this design are tracked exclusively in the [Project Management Tracker's Open Questions & Blockers register](project-management.md#open-questions--blockers) (referenced below as OQ-*n*), mapped to the roadmap phases they block.
+> Open questions affecting this design are tracked exclusively in the [Project Management Tracker's Open Questions & Blockers register](04-BACKLOG.md#open-questions--blockers) (referenced below as OQ-*n*), mapped to the roadmap phases they block.
 
 ## 1. Architecture Philosophy
 
@@ -251,7 +251,7 @@ Flattened (no nesting an LLM must traverse), one entry per token, every entry se
 
 ### 3.5 Deprecated: compile-time bridge
 
-The `$cu-*` / `$su-*` / `$tu-*` bridge in `_sys-config.scss` is **deprecated**. All code must use `var(--sys-*)` / `var(--comp-*)`. Remaining usages are tracked per-component in the [roadmap](roadmap.md) and blocked in new code by lint rule `tokens/no-deprecated-bridge` (§5.2).
+The `$cu-*` / `$su-*` / `$tu-*` bridge in `_sys-config.scss` is **deprecated**. All code must use `var(--sys-*)` / `var(--comp-*)`. Remaining usages are tracked per-component in the [roadmap](05-ROADMAP.md) and blocked in new code by lint rule `tokens/no-deprecated-bridge` (§5.2).
 
 Deprecated `--sys-*` property renames:
 
@@ -445,7 +445,7 @@ sequenceDiagram
 
 The loop is closed: the AI **reads** the artifacts as context, **writes** code the linter verifies, and the merged result **regenerates** the artifacts the next generation reads. AI assistants also author the `description`/`ai_context` metadata that `tokens/metadata-required` enforces — the machine documents the system it builds.
 
-A fixed benchmark prompt suite (Phase 2, [roadmap](roadmap.md)) runs this loop per release to score first-pass lint rate against the ≥95% target.
+A fixed benchmark prompt suite (Phase 2, [roadmap](05-ROADMAP.md)) runs this loop per release to score first-pass lint rate against the ≥95% target.
 
 ### 6.3 Machine-readable distribution
 
@@ -455,7 +455,7 @@ A fixed benchmark prompt suite (Phase 2, [roadmap](roadmap.md)) runs this loop p
 
 ### 6.4 Agent-driven delivery workflow (Epic 0)
 
-The system is **delivered by AI coding agents**, with human domain leads (Code / Figma / Docs, per the [tracker](project-management.md)) acting as accountable reviewers. Three tools cover distinct roles:
+The system is **delivered by AI coding agents**, with human domain leads (Code / Figma / Docs, per the [tracker](04-BACKLOG.md)) acting as accountable reviewers. Three tools cover distinct roles:
 
 | Tool | Role in delivery | Context source |
 |---|---|---|
@@ -760,7 +760,7 @@ Per-pair summaries feed the dashboard's headline numbers; per-entity states feed
 
 ## 10. Component Refactor Status
 
-All components are being refactored to the canonical unprefixed SUIT CSS + `--comp-*` pattern (`_Button.scss` is the reference implementation). Live status is tracked in the [roadmap](roadmap.md); current snapshot:
+All components are being refactored to the canonical unprefixed SUIT CSS + `--comp-*` pattern (`_Button.scss` is the reference implementation). Live status is tracked in the [roadmap](05-ROADMAP.md); current snapshot:
 
 | Component | Refactor Status | Current Naming | Tokens |
 |---|---|---|---|
@@ -784,3 +784,10 @@ The v1 component vocabulary follows Material 3 **as a design/spec reference only
 **Buttons** · **Checkbox** · **Chips** · **Dialog** · **Divider** · **Elevation** · **FAB** · **Focus Ring** · **Icon** · **Icon Buttons** · **Lists** · **Menus** · **Progress** · **Radio** · **Ripple** · **Select** · **Slider** · **Switch** · **Tabs** · **Text Fields**
 
 **Custom extensions** (not in the M3 spec): Avatar, Tooltip.
+
+---
+
+## Changelog
+
+- **2026-07-25** — Migrated from `technical-design.md` to the Zero Two One canonical name `03-TDD.md`; cross-doc links updated to canonical filenames. Content unchanged.
+- **2026-07-02** — Refined to v2.1: aligned with PRD v0.5; AI integration and code-to-Figma pipeline sections expanded; open questions delegated to the tracker register.
