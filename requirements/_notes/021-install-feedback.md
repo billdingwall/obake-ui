@@ -250,4 +250,36 @@ Migrate already knows this state — `speckitReuse()` computes the spec count du
 | `README.md` untouched by init | ✅ `--dup README.md=leave` honoured; later link updates were ours, deliberate |
 | Pre-commit hook | ✅ installed (`hook: direct`), non-blocking on this branch |
 
-*Findings F13+ appended below as they surface during execution.*
+## F13 — `021 feedback` swallows a title beginning with `--`  [low]
+
+**Hit at:** step 9, while filing F9 upstream.
+
+`parseArgs` treats any argv entry starting with `-` as an option (`scripts/feedback.js:40`), so a legitimate title starting with a flag name is discarded and only usage prints:
+
+```
+$ npx 021 feedback "--dup update writes imported content outside …" --body "…" --submit
+Usage: 021 feedback "<title>" [--body <text>] [--submit]
+```
+
+Self-demonstrating: the title naturally began with the very flag being reported. Worked around by retitling to `dup=update …`.
+
+**Suggested fix:** support `--title <text>`, honour a `--` separator, or accept a `-`-leading positional when `title === null`.
+
+---
+
+## Filed upstream
+
+All findings filed to [`billdingwall/zero-two-one`](https://github.com/billdingwall/zero-two-one/issues) on 2026-07-25 via `npx 021 feedback --submit` (transport: `gh`).
+
+| Finding | Sev | Issue |
+|---|---|---|
+| F1 — README install command 404s | high | [#14](https://github.com/billdingwall/zero-two-one/issues/14) |
+| F2 — ASSISTANT template hardcodes Planning phase | high | [#15](https://github.com/billdingwall/zero-two-one/issues/15) |
+| F3 — migrate blind to non-canonical requirements docs | high | [#16](https://github.com/billdingwall/zero-two-one/issues/16) |
+| F12 — fresh migrate cannot pass `021 qa` | high | [#17](https://github.com/billdingwall/zero-two-one/issues/17) |
+| F4 — `--design` doesn't generate the mapping | med | [#18](https://github.com/billdingwall/zero-two-one/issues/18) |
+| F5 — placeholder test script reported as failure | med | [#19](https://github.com/billdingwall/zero-two-one/issues/19) |
+| F6 — non-TTY silent defaults | med | [#20](https://github.com/billdingwall/zero-two-one/issues/20) |
+| F9 — `dup=update` writes outside preserved markers | med | [#21](https://github.com/billdingwall/zero-two-one/issues/21) |
+| F10 — `design set` discards hand-authored content | med | [#22](https://github.com/billdingwall/zero-two-one/issues/22) |
+| F7, F8, F11, F13 — batched migrate-path notes | low | [#23](https://github.com/billdingwall/zero-two-one/issues/23) |
