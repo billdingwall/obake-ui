@@ -15,13 +15,19 @@
     "docs:build": "npm run build -w @obake-ui/docs",
     "docs:preview": "npm run preview -w @obake-ui/docs",
     "obake": "node packages/cli/bin/obake.mjs",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"No test suite configured yet — tracked as Epic 6 in requirements/04-BACKLOG.md\"",
+    "021-status": "node scripts/workflow-status.js",
+    "021-qa": "sh scripts/run-qa.sh",
+    "021-spec:status": "node scripts/speckit/spec-status.js",
+    "021-spec:context": "node scripts/speckit/fetch-speckit-context.js",
+    "021-spec:verify": "node scripts/speckit/verify-spec-compliance.js"
   },
   "author": "",
   "license": "ISC",
   "devDependencies": {
     "sass": "^1.101.0",
-    "tsx": "^4.22.4"
+    "tsx": "^4.22.4",
+    "zero-two-one": "^1.0.0"
   },
   "dependencies": {
     "@google/design.md": "^0.3.0"

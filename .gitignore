@@ -12,3 +12,7 @@ site/.vitepress/cache/
 .DS_Store
 *.log
 npm-debug.log*
+
+# zero-two-one: generated AI context bundles (rebuild with `npm run 021-spec:context`)
+.ai/context/*
+!.ai/context/.gitkeep
